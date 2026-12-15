@@ -4,7 +4,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SmoothHashScroll from "@/components/SmoothHashScroll";
 import "./globals.css";
 
-// 번호·연도·분류 같은 작은 정보에만 쓰는 고정폭
+// 번호·연도·플레이트 인덱스 같은 표 데이터에만 쓰는 고정폭
 const plexMono = localFont({
   variable: "--font-plex-mono",
   src: [
@@ -29,6 +29,8 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        <link rel="preconnect" href="https://www.youtube.com" />
+        <link rel="preconnect" href="https://i.ytimg.com" />
         <link
           rel="stylesheet"
           crossOrigin="anonymous"

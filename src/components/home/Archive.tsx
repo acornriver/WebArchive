@@ -1,114 +1,62 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import WorkVideo from '@/components/WorkVideo';
-import { ARCHIVE_TABS, Work, works } from '@/lib/works';
-
-// 넓은 칸과 좁은 칸이 줄마다 자리를 바꾼다
-const LAYOUT = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7'];
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import ArchiveOrbit from './ArchiveOrbit';
+import WorkImage from '@/components/WorkImage';
+import { workDetails } from '@/data/work-details';
+import { ARCHIVE_TABS, works } from '@/lib/works';
 
 const newestFirst = [...works].reverse();
 
-function ArchiveCard({
-    work,
-    cell,
-    index,
-    isHovered,
-    onHover,
-    reduceMotion,
-}: {
-    work: Work;
-    cell: string;
-    index: number;
-    isHovered: boolean;
-    onHover: (id: string | null) => void;
-    reduceMotion: boolean;
-}) {
-    const itemRef = useRef<HTMLLIElement>(null);
-    const { scrollYProgress } = useScroll({
-        target: itemRef,
-        offset: ['start end', 'end start'],
-    });
+export default function Archive() {
+    const [spatial, setSpatial] = useState(true);
+    const [tag, setTag] = useState<string | null>(null);
+    const [activeId, setActiveId] = useState<string | null>(null);
+    const reduceMotion = Boolean(useReducedMotion());
 
-    // Direct 1:1 scroll-linked vertical parallax without spring lag
-    const mediaY = useTransform(scrollYProgress, [0, 1], reduceMotion ? ['0%', '0%'] : ['-4%', '4%']);
-    const captionY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [12, -12]);
-    const id = work.project.id;
+    const listed = newestFirst.filter((w) => !tag || w.project.tags?.includes(tag));
+    const previewWork = listed.find((w) => w.project.id === activeId) ?? listed[0];
+    const previewDetail = previewWork ? workDetails[previewWork.project.id] : undefined;
 
     return (
-        <motion.li
-            ref={itemRef}
-            className={cell}
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-                duration: reduceMotion ? 0 : 0.45,
-                delay: reduceMotion ? 0 : Math.min(index * 0.035, 0.28),
-                ease: [0.22, 1, 0.36, 1],
-            }}
+        <section
+            id="works"
+            aria-labelledby="archive-heading"
+            className="mx-auto max-w-[1600px] border-t border-rule px-5 pt-20 pb-24 md:px-10 md:pt-32 md:pb-36"
         >
-            <Link
-                href={`/project/${id}`}
-                onMouseEnter={() => onHover(id)}
-                onMouseLeave={() => onHover(null)}
-                onFocus={() => onHover(id)}
-                onBlur={() => onHover(null)}
-                className="group block"
-            >
-                <div className="depth-frame relative aspect-[4/3]">
-                    <motion.div
-                        style={{ y: mediaY }}
-                        className="h-[110%] w-full -mt-[5%] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                    >
-                        <WorkVideo
-                            videoId={work.videoId}
-                            start={work.start}
-                            poster={work.project.thumbnail}
-                            alt={work.title}
-                            active={isHovered}
-                            mono
-                            sizes="(min-width: 768px) 58vw, 100vw"
-                            settle={400}
-                        />
-                    </motion.div>
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 md:mb-12">
+                <div className="flex items-baseline gap-3">
+                    <h2 id="archive-heading" className="display-title text-[2rem] md:text-[3rem]">
+                        아카이브
+                    </h2>
+                    <span className="meta-index text-muted">{listed.length}</span>
+                    <div className="orbit-mode" role="group" aria-label="보기 방식">
+                        <button
+                            type="button"
+                            aria-pressed={spatial}
+                            onClick={() => setSpatial(true)}
+                            className={`border-b pb-0.5 transition-colors ${
+                                spatial ? 'border-ink' : 'border-transparent hover:text-ink'
+                            }`}
+                        >
+                            입체
+                        </button>
+                        <button
+                            type="button"
+                            aria-pressed={!spatial}
+                            onClick={() => setSpatial(false)}
+                            className={`border-b pb-0.5 transition-colors ${
+                                !spatial ? 'border-ink' : 'border-transparent hover:text-ink'
+                            }`}
+                        >
+                            목록
+                        </button>
+                    </div>
                 </div>
 
-                <motion.div
-                    style={{ y: captionY }}
-                    className="relative z-10 mt-4 grid grid-cols-[2.5rem_1fr] gap-x-4"
-                >
-                    <span className="meta pt-1 text-ash transition-colors duration-200 group-hover:text-term">
-                        {work.number}
-                    </span>
-                    <div>
-                        <h3 className="title text-2xl leading-[1.15] transition-colors duration-200 group-hover:text-term md:text-[2vw]">
-                            {work.title}
-                        </h3>
-                        <p className="meta mt-2 text-ash">
-                            {work.project.category.trim()}, {work.project.year}
-                        </p>
-                    </div>
-                </motion.div>
-            </Link>
-        </motion.li>
-    );
-}
-
-export default function Archive() {
-    const [tag, setTag] = useState<string | null>(null);
-    const [hoverId, setHoverId] = useState<string | null>(null);
-    const reduceMotion = Boolean(useReducedMotion());
-    const listed = newestFirst.filter((w) => !tag || w.project.tags?.includes(tag));
-
-    return (
-        <section id="works" className="px-5 pt-28 md:px-10 md:pt-44">
-            <div className="mb-12 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 md:mb-20">
-                <h2 className="title text-[12vw] md:text-[5.6vw]">
-                    모든 작업 <span className="text-ash">{listed.length}</span>
-                </h2>
-                <div role="group" aria-label="작업 분류" className="flex flex-wrap gap-x-5 gap-y-1">
+                <div role="group" aria-label="작업 분류" className="flex flex-wrap gap-x-4 gap-y-1 md:gap-x-6">
                     {ARCHIVE_TABS.map((tab) => {
                         const isOn = tab.tag === tag;
                         return (
@@ -119,10 +67,12 @@ export default function Archive() {
                                 aria-controls="archive-results"
                                 onClick={() => {
                                     setTag(tab.tag);
-                                    setHoverId(null);
+                                    setActiveId(null);
                                 }}
-                                className={`min-h-11 transition-colors duration-200 ${
-                                    isOn ? 'text-term' : 'text-ash hover:text-paper'
+                                className={`min-h-11 border-b-2 pb-0.5 text-[13px] transition-colors sm:text-sm ${
+                                    isOn
+                                        ? 'border-ink font-semibold text-ink'
+                                        : 'border-transparent text-muted hover:text-ink'
                                 }`}
                             >
                                 {tab.label}
@@ -135,23 +85,140 @@ export default function Archive() {
             <p role="status" className="sr-only">
                 {listed.length}개의 작업
             </p>
-            <ol
-                id="archive-results"
-                key={tag ?? 'all'}
-                className="grid grid-cols-1 items-end gap-x-8 gap-y-16 md:grid-cols-12 md:gap-y-24"
+
+            <AnimatePresence mode="wait" initial={false}>
+            {spatial && previewWork ? (
+                <motion.div
+                    key={`orbit-${tag ?? 'all'}`}
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+                >
+                    <ArchiveOrbit items={listed} selected={previewWork} onSelect={setActiveId} />
+                </motion.div>
+            ) : (
+            <motion.div
+                key={`list-${tag ?? 'all'}`}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-12"
             >
-                {listed.map((work, i) => (
-                    <ArchiveCard
-                        key={work.project.id}
-                        work={work}
-                        cell={LAYOUT[i % LAYOUT.length]}
-                        index={i}
-                        isHovered={hoverId === work.project.id}
-                        onHover={setHoverId}
-                        reduceMotion={reduceMotion}
-                    />
-                ))}
-            </ol>
+                {/* Left: Architectural Exhibition Index */}
+                <ol
+                    id="archive-results"
+                    className="divide-y divide-rule border-t border-b border-rule-strong lg:col-span-7"
+                >
+                    {listed.map((work) => {
+                        const id = work.project.id;
+                        const isSelected = previewWork?.project.id === id;
+                        return (
+                            <li key={id}>
+                                <Link
+                                    href={`/project/${id}`}
+                                    onMouseEnter={() => setActiveId(id)}
+                                    onFocus={() => setActiveId(id)}
+                                    className={`group flex items-center gap-3 py-4 md:px-3 transition-colors md:gap-5 md:py-4.5 ${
+                                        isSelected
+                                            ? 'lg:bg-surface'
+                                            : 'hover:bg-surface/50'
+                                    }`}
+                                >
+                                    {/* Mobile inline crisp thumbnail */}
+                                    <div className="relative h-14 w-20 shrink-0 overflow-hidden bg-stage lg:hidden">
+                                        <WorkImage
+                                            source={work.project.thumbnail}
+                                            alt={work.title}
+                                            sizes="80px"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    </div>
+
+                                    <span
+                                        className={`meta-index w-7 shrink-0 transition-colors ${
+                                            isSelected ? 'text-accent font-medium' : 'text-muted'
+                                        }`}
+                                    >
+                                        {work.number}
+                                    </span>
+
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="leading-snug text-base font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-accent md:text-[1.0625rem]">
+                                            {work.title}
+                                        </h3>
+                                        <p className="mt-0.5 text-xs text-muted md:hidden">
+                                            {work.project.category.trim()} · {work.project.year}
+                                        </p>
+                                    </div>
+
+                                    <span className="hidden shrink-0 text-sm text-muted md:inline">
+                                        {work.project.category.trim()}
+                                    </span>
+
+                                    <span className="meta-index hidden w-12 shrink-0 text-right text-muted md:inline">
+                                        {work.project.year}
+                                    </span>
+
+                                    <span
+                                        aria-hidden
+                                        className="shrink-0 text-sm text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                                    >
+                                        ↗
+                                    </span>
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ol>
+
+                {/* Right: Sticky Exhibition Plate Preview (Desktop) */}
+                {previewWork && (
+                    <aside
+                        aria-label="선택된 작업 미리보기"
+                        className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block"
+                    >
+                        <Link
+                            href={`/project/${previewWork.project.id}`}
+                            className="group block"
+                        >
+                            <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-rule">
+                                <WorkImage
+                                    key={previewWork.project.id}
+                                    source={previewWork.project.thumbnail}
+                                    alt={previewWork.title}
+                                    priority
+                                    sizes="40vw"
+                                    className="plate-preview-enter h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+                                />
+                            </div>
+
+                            <div className="mt-4 border-t border-rule-strong pt-4">
+                                <div className="meta-index flex items-center justify-between text-muted">
+                                    <span>{previewWork.number}</span>
+                                    <span>
+                                        {previewWork.project.category.trim()} · {previewWork.project.year}
+                                    </span>
+                                </div>
+                                <h3 className="display-title mt-2.5 text-2xl transition-colors group-hover:text-accent">
+                                    {previewWork.title}
+                                </h3>
+                                {previewDetail?.summary && (
+                                    <p className="editorial-serif mt-2.5 line-clamp-3 text-sm leading-[1.85] text-muted">
+                                        {previewDetail.summary}
+                                    </p>
+                                )}
+                                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-rule-strong underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent">
+                                    작업 보기 ↗
+                                </span>
+                            </div>
+                        </Link>
+                    </aside>
+                )}
+            </motion.div>
+            )}
+            </AnimatePresence>
         </section>
     );
 }

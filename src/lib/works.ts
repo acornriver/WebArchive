@@ -66,11 +66,10 @@ export const ARCHIVE_TABS: { tag: string | null; label: string }[] = [
     { tag: 'Publication/Project', label: '출판과 프로젝트' },
 ];
 
-// 소개에 쓰이는 문장. 작가가 직접 고쳐 쓰는 자리.
+// 작가 이름과 연락처
 export const PROFILE = {
     name: 'acornriver',
     realName: '강민혁',
-    statement: '울림은 흩어지고, 흔적만 남는다.',
     email: 'minhyuk@acornriver.work',
     links: [
         { label: 'Instagram', href: 'https://instagram.com/acornriver_' },
