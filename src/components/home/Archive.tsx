@@ -26,9 +26,9 @@ export default function Archive() {
             aria-labelledby="archive-heading"
             className="mx-auto max-w-[1600px] border-t border-rule px-5 pt-20 pb-24 md:px-10 md:pt-32 md:pb-36"
         >
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 md:mb-12">
-                <div className="flex items-baseline gap-3">
-                    <h2 id="archive-heading" className="display-title text-[2rem] md:text-[3rem]">
+            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-x-10 sm:gap-y-6 md:mb-12">
+                <div className="flex w-full items-baseline gap-3 sm:w-auto">
+                    <h2 id="archive-heading" className="display-title text-[1.75rem] md:text-[3rem]">
                         아카이브
                     </h2>
                     <span className="meta-index text-muted">{listed.length}</span>
@@ -56,7 +56,11 @@ export default function Archive() {
                     </div>
                 </div>
 
-                <div role="group" aria-label="작업 분류" className="flex flex-wrap gap-x-4 gap-y-1 md:gap-x-6">
+                <div
+                    role="group"
+                    aria-label="작업 분류"
+                    className="no-scrollbar -mx-5 flex flex-nowrap gap-x-5 overflow-x-auto border-b border-rule px-5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:border-b-0 sm:px-0 md:gap-x-6"
+                >
                     {ARCHIVE_TABS.map((tab) => {
                         const isOn = tab.tag === tag;
                         return (
@@ -69,7 +73,7 @@ export default function Archive() {
                                     setTag(tab.tag);
                                     setActiveId(null);
                                 }}
-                                className={`min-h-11 border-b-2 pb-0.5 text-[13px] transition-colors sm:text-sm ${
+                                className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 pb-1 text-[13px] transition-colors sm:text-sm ${
                                     isOn
                                         ? 'border-ink font-semibold text-ink'
                                         : 'border-transparent text-muted hover:text-ink'
@@ -127,17 +131,17 @@ export default function Archive() {
                                     }`}
                                 >
                                     {/* Mobile inline crisp thumbnail */}
-                                    <div className="relative h-14 w-20 shrink-0 overflow-hidden bg-stage lg:hidden">
+                                    <div className="relative h-16 w-24 shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-rule lg:hidden">
                                         <WorkImage
                                             source={work.project.thumbnail}
                                             alt={work.title}
-                                            sizes="80px"
+                                            sizes="96px"
                                             className="h-full w-full object-cover"
                                         />
                                     </div>
 
                                     <span
-                                        className={`meta-index w-7 shrink-0 transition-colors ${
+                                        className={`meta-index hidden w-7 shrink-0 transition-colors lg:inline ${
                                             isSelected ? 'text-accent font-medium' : 'text-muted'
                                         }`}
                                     >
@@ -145,11 +149,14 @@ export default function Archive() {
                                     </span>
 
                                     <div className="min-w-0 flex-1">
-                                        <h3 className="leading-snug text-base font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-accent md:text-[1.0625rem]">
+                                        <span className="meta-index mb-0.5 block text-muted lg:hidden">
+                                            {work.number} · {work.project.year}
+                                        </span>
+                                        <h3 className="leading-snug text-[15px] font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-accent md:text-[1.0625rem]">
                                             {work.title}
                                         </h3>
-                                        <p className="mt-0.5 text-xs text-muted md:hidden">
-                                            {work.project.category.trim()} · {work.project.year}
+                                        <p className="mt-0.5 truncate text-xs text-muted md:hidden">
+                                            {work.project.category.trim()}
                                         </p>
                                     </div>
 

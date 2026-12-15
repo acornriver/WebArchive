@@ -176,7 +176,7 @@ export default async function ProjectDetail({ params }: Props) {
             {/* Prev / Next Diptych Navigation */}
             <nav
                 aria-label="다른 작업"
-                className="mt-24 grid grid-cols-2 gap-8 border-t border-rule-strong pt-8 md:mt-36"
+                className="mt-20 grid grid-cols-2 gap-5 border-t border-rule-strong pt-7 md:mt-36 md:gap-8 md:pt-8"
             >
                 <div>
                     {prev && (
@@ -185,7 +185,7 @@ export default async function ProjectDetail({ params }: Props) {
                                 <span aria-hidden className="inline-block transition-transform duration-200 group-hover:-translate-x-1">←</span>
                                 <span>이전 · {prev.number}</span>
                             </span>
-                            <span className="display-title mt-2 block text-xl transition-colors group-hover:text-accent md:text-3xl">
+                            <span className="display-title mt-2 block text-lg transition-colors group-hover:text-accent md:text-3xl">
                                 {prev.title}
                             </span>
                         </Link>
@@ -198,7 +198,7 @@ export default async function ProjectDetail({ params }: Props) {
                                 <span>{next.number} · 다음</span>
                                 <span aria-hidden className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span>
                             </span>
-                            <span className="display-title mt-2 block text-xl transition-colors group-hover:text-accent md:text-3xl">
+                            <span className="display-title mt-2 block text-lg transition-colors group-hover:text-accent md:text-3xl">
                                 {next.title}
                             </span>
                         </Link>
