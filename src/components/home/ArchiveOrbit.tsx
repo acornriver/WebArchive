@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { Work } from '@/lib/works';
+import { THUMB_FOCUS, type Work } from '@/lib/works';
 import WorkImage from '@/components/WorkImage';
 
 interface Props {
@@ -191,7 +191,8 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
                                 opacity: Math.max(0, Math.min(1, (edge - d) * 2)),
                                 pointerEvents: d >= edge ? 'none' : 'auto',
                             }}>
-                            <WorkImage source={work.project.thumbnail} alt="" sizes="(max-width: 767px) 66vw, 38vw"
+                            <WorkImage source={work.project.thumbnail} alt="" style={THUMB_FOCUS[work.project.id]}
+                                sizes={THUMB_FOCUS[work.project.id] ? '100vw' : '(max-width: 767px) 66vw, 38vw'}
                                 className="h-full w-full object-cover" />
                         </button>
                     );
@@ -203,7 +204,7 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
                 <button type="button" onClick={() => step(-1)} aria-label="이전 사진" disabled={total < 2}>←</button>
                 <div aria-live="polite" aria-atomic="true">
                     <Link href={`/project/${current.project.id}/`}>{current.title} ↗</Link>
-                    <p className="text-sm text-muted">{current.project.category.trim()} · {current.project.year}</p>
+                    <p className="text-sm text-muted">{current.medium} · {current.project.year}</p>
                 </div>
                 <button type="button" onClick={() => step(1)} aria-label="다음 사진" disabled={total < 2}>→</button>
             </div>

@@ -36,5 +36,5 @@ export const workDetails: Record<string, WorkDetails> = {
     p18: { medium: '음악 · 영상', role: '음악, 영상 제작', summary: 'utf8 - hexadecimal - decode - french' },
     p20: { medium: '숏필름', role: '1인 제작', summary: '노코시타쿠 나이데스네' },
     p21: { medium: '리서치 · 테스트', role: '1인 제작', materials: 'MCP, Unity', summary: 'MCP와 유니티와 함께하는 프로토타이핑' },
-    p19: { medium: 'Music', summary: 'TaBaCo O YaMeMaShiTa' },
+    p19: { medium: '음악', summary: 'TaBaCo O YaMeMaShiTa' },
 };

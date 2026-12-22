@@ -36,14 +36,14 @@ export default function Featured() {
                 {scenes.map(scene => <i key={scene.id} />)}
             </div>
             {scenes.map((scene, i) => (
-                <Scene key={scene.id} {...scene} active={onScreen[i] ?? false} first={i === 0} />
+                <Scene key={scene.id} work={scene.work} line={scene.line} active={onScreen[i] ?? false} first={i === 0} />
             ))}
         </section>
     );
 }
 
-function Scene({ work, where, line, active, first }: {
-    work: Work; where: string; line: string; active: boolean; first: boolean;
+function Scene({ work, line, active, first }: {
+    work: Work; line: string; active: boolean; first: boolean;
 }) {
     const [playing, setPlaying] = useState(false);
     const [soundOn, setSoundOn] = useState(false);
@@ -58,7 +58,7 @@ function Scene({ work, where, line, active, first }: {
                 alt={work.title} active={active} controlled revealDelay={2800} soundOn={soundOn} onStatus={onStatus} />
             {first && <p className="scenes-heading" aria-hidden="true">주요 작업</p>}
             <Link href={`/project/${work.project.id}/`} className="scene-link">
-                <p className="scene-meta">{where} · {work.project.year}</p>
+                <p className="scene-meta">{work.medium} · {work.project.year}</p>
                 <h3>{work.title} <span aria-hidden="true">↗</span></h3>
                 <p className="scene-line">{line}</p>
             </Link>

@@ -1,7 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cvData } from '@/data/projects';
-import { PROFILE, works } from '@/lib/works';
+import { PROFILE } from '@/lib/works';
 
 const CV_ORDER: [heading: string, label: string][] = [
     ['Exhibitions', '전시와 공연'],
@@ -29,8 +29,6 @@ const sections = Object.fromEntries(
 const cvBody = CV_ORDER.filter(([heading]) => sections[heading])
     .map(([heading, label]) => `### ${label}\n${sections[heading]}`)
     .join('\n\n');
-
-const years = works.map((w) => parseInt(w.project.year, 10)).filter(Boolean);
 
 export default function About() {
     return (
@@ -83,15 +81,6 @@ export default function About() {
                     </p>
                 </div>
             </div>
-
-            <footer className="border-t border-rule py-6">
-                <div className="flex flex-wrap justify-between gap-2 text-xs text-muted">
-                    <span className="meta-index">
-                        작업 {works.length}점 · {Math.min(...years)}–{Math.max(...years)}
-                    </span>
-                    <span className="meta-index">© 2026 acornriver</span>
-                </div>
-            </footer>
         </section>
     );
 }

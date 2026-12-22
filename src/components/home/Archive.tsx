@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import ArchiveOrbit from './ArchiveOrbit';
 import WorkImage from '@/components/WorkImage';
 import { workDetails } from '@/data/work-details';
-import { ARCHIVE_TABS, works } from '@/lib/works';
+import { ARCHIVE_TABS, THUMB_FOCUS, works } from '@/lib/works';
 
 const newestFirst = [...works].reverse();
 
@@ -135,7 +135,8 @@ export default function Archive() {
                                         <WorkImage
                                             source={work.project.thumbnail}
                                             alt={work.title}
-                                            sizes="96px"
+                                            style={THUMB_FOCUS[work.project.id]}
+                                            sizes={THUMB_FOCUS[work.project.id] ? '240px' : '96px'}
                                             className="h-full w-full object-cover"
                                         />
                                     </div>
@@ -156,12 +157,12 @@ export default function Archive() {
                                             {work.title}
                                         </h3>
                                         <p className="mt-0.5 truncate text-xs text-muted md:hidden">
-                                            {work.project.category.trim()}
+                                            {work.medium}
                                         </p>
                                     </div>
 
                                     <span className="hidden shrink-0 text-sm text-muted md:inline">
-                                        {work.project.category.trim()}
+                                        {work.medium}
                                     </span>
 
                                     <span className="meta-index hidden w-12 shrink-0 text-right text-muted md:inline">
@@ -196,7 +197,8 @@ export default function Archive() {
                                     source={previewWork.project.thumbnail}
                                     alt={previewWork.title}
                                     priority
-                                    sizes="40vw"
+                                    style={THUMB_FOCUS[previewWork.project.id]}
+                                    sizes={THUMB_FOCUS[previewWork.project.id] ? '100vw' : '40vw'}
                                     className="plate-preview-enter h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
                                 />
                             </div>
@@ -205,7 +207,7 @@ export default function Archive() {
                                 <div className="meta-index flex items-center justify-between text-muted">
                                     <span>{previewWork.number}</span>
                                     <span>
-                                        {previewWork.project.category.trim()} · {previewWork.project.year}
+                                        {previewWork.medium} · {previewWork.project.year}
                                     </span>
                                 </div>
                                 <h3 className="display-title mt-2.5 text-2xl transition-colors group-hover:text-accent">

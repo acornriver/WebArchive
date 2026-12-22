@@ -508,19 +508,18 @@ button:disabled {
 }
 
 .detail-name { margin-top: clamp(14px, 1.6vw, 26px); font-size: clamp(32px, 7.2vw, 120px); letter-spacing: -0.036em; line-height: 1.08; }
-.photo-fold { margin-top: clamp(72px, 8vw, 145px); }
-.fold-head, .fold-head > div, .photo-viewer footer { display: flex; align-items: center; justify-content: space-between; }
-.fold-head { margin-bottom: 18px; }
-.fold-head h2 { font-size: clamp(20px, 2.2vw, 34px); font-weight: 550; letter-spacing: -0.03em; }
-.fold-head span, .photo-viewer span { font-variant-numeric: tabular-nums; padding-inline: 10px; }
-.fold-head button, .photo-viewer footer button { font-size: 22px; min-width: 44px; min-height: 44px; color: var(--muted); transition: color 180ms ease; }
-.fold-head button:hover, .photo-viewer footer button:hover { color: var(--accent); }
-.fold-strip { display: flex; height: min(48vw, 72svh); gap: clamp(4px, .65vw, 12px); }
-.fold-strip button { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; background: var(--surface); outline: 1px solid rgba(237, 237, 231, 0.08); outline-offset: -1px; transition: flex-grow 650ms cubic-bezier(0.16, 1, 0.3, 1), outline-color 240ms ease; }
-.fold-strip button[aria-pressed=true] { flex-grow: 11; cursor: zoom-in; outline-color: rgba(237, 237, 231, 0.24); }
-.fold-strip img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.8); transition: filter 420ms ease; }
-.fold-strip button:is(:hover,[aria-pressed=true]) img { filter: none; }
-.fold-strip button[aria-pressed=true] img { object-fit: contain; }
+/* 기록 사진: 자르지 않고 원래 비율로, 줄마다 높이를 맞춘다. */
+.photo-wall { margin-top: clamp(64px, 7vw, 120px); --gap: clamp(6px, .8vw, 14px); }
+.photo-wall h2 { margin-bottom: 20px; font-size: clamp(20px, 2.2vw, 34px); font-weight: 550; letter-spacing: -0.03em; }
+.photo-row { display: flex; gap: var(--gap); margin-bottom: var(--gap); }
+.photo-row button { flex: 1 1 0; min-width: 0; overflow: hidden; background: var(--surface); cursor: zoom-in; }
+.photo-row img { width: 100%; height: 100%; object-fit: cover; transition: filter 300ms ease; }
+.photo-row button:hover img { filter: brightness(1.1); }
+@media (max-width: 767px) {
+  .photo-row { flex-direction: column; margin-inline: -20px; }
+  .photo-row button { flex: none; width: 100%; }
+}
+.photo-viewer footer { display: flex; align-items: center; justify-content: space-between; }
 @keyframes viewer-in {
   from { opacity: 0; transform: scale(0.985); }
   to { opacity: 1; transform: scale(1); }
@@ -534,9 +533,12 @@ button:disabled {
 .photo-viewer footer { justify-content: center; gap: 22px; }
 .photo-viewer :focus-visible { outline-color: white; outline-offset: -2px; }
 body:has(.photo-viewer[open]) { overflow: hidden; }
-@media (max-width: 767px) {
-  .photo-fold { margin-top: 56px; }
-  .fold-strip { height: 66vw; gap: 5px; }
-  .fold-strip button { min-width: 24px; }
-  .fold-strip button[aria-pressed=true] { flex-grow: 8; }
-}
+
+/* 마지막 장면: 첫 화면의 이름으로 끝난다. */
+.finale { position: relative; overflow: hidden; border-top: 1px solid var(--rule); padding: clamp(56px, 9vw, 150px) var(--edge) 28px; }
+.finale .letter-switch { position: relative; top: auto; left: auto; width: 100%; max-height: none; transform: none; }
+.finale footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px 40px; margin-top: clamp(28px, 5vw, 80px); font-size: 14px; }
+.finale footer ul { display: flex; gap: 24px; }
+.finale footer a { display: inline-block; padding-block: 10px; }
+.finale footer a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.finale footer > span { color: var(--muted); }

@@ -91,11 +91,13 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
                     return;
                 }
                 const envelope = near ? Math.exp(-d * d * 75) * intensity : 0;
-                const dx = Math.sin(d * 89 - clock * .5) * envelope * 4;
+                const wave = d * 66 - clock * .72;
+                const ripple = Math.sin(wave) * envelope * 38;
+                const rippleSlope = (Math.cos(wave) * 66 - Math.sin(wave) * 150 * d) * envelope * 38 / WIDTH;
                 // 이웃한 조각끼리 기울기를 맞춰, 크게 휘어도 계단처럼 끊기지 않는다.
-                const slope = (u[Math.min(COUNT - 1, i + 1)] - u[Math.max(0, i - 1)]) / (2 * STEP);
-                const y = Math.sin(d * 66 - clock * .72) * envelope * 38 + u[i] - slope * (i + .5) * STEP;
-                part.setAttribute('transform', `matrix(1 ${slope.toFixed(4)} 0 1 ${dx.toFixed(2)} ${y.toFixed(2)})`);
+                const slope = rippleSlope + (u[Math.min(COUNT - 1, i + 1)] - u[Math.max(0, i - 1)]) / (2 * STEP);
+                const y = ripple + u[i] - slope * (i + .5) * STEP;
+                part.setAttribute('transform', `matrix(1 ${slope.toFixed(4)} 0 1 0 ${y.toFixed(2)})`);
             });
         };
         const sync = () => {

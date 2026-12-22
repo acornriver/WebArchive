@@ -1,10 +1,13 @@
+import type { CSSProperties } from 'react';
 import { projects } from '@/data/projects';
+import { workDetails } from '@/data/work-details';
 import { Project } from '@/types';
 
 export interface Work {
     project: Project;
     number: string;
     title: string;
+    medium: string;
     videoId: string | null;
     start: number;
 }
@@ -22,6 +25,32 @@ function parseYouTube(url?: string): { videoId: string | null; start: number } {
     return { videoId: id ? id[1] : null, start: t ? parseInt(t[1], 10) : 0 };
 }
 
+// projects.json의 영문 분류를 화면에서는 한글로 통일한다. work-details의 매체가 있으면 그것이 먼저다.
+const MEDIUM: Record<string, string> = {
+    'Short Film, Media Art': '숏필름 · 미디어아트',
+    'Unreal Engine Art': '언리얼 엔진 아트',
+    'VR Artwork': 'VR 작업',
+    'Sound / AV': '사운드 · 오디오비주얼',
+    'Music / Album': '음악 · 앨범',
+    'Video / VFX': '영상 · VFX',
+    'Short Film': '숏필름',
+    'Sound / Performance': '사운드 퍼포먼스',
+    'Music / Release': '음악 · 발매',
+    'Book / Publication': '책 · 출판',
+    'Research / test': '리서치 · 테스트',
+    Project: '프로젝트',
+};
+
+function mediumOf(project: Project): string {
+    const category = project.category.trim();
+    return workDetails[project.id]?.medium ?? MEDIUM[category] ?? category;
+}
+
+// 가운데를 자르면 여백만 남는 썸네일의 초점
+export const THUMB_FOCUS: Record<string, CSSProperties> = {
+    p19: { objectPosition: '100% 50%', transform: 'scale(2.5)', transformOrigin: '90% 50%' }, // TaBaCo의 돌 사진
+};
+
 // 사이트에 싣지 않는 작업. 이력(cv.json)에는 그대로 남는다.
 const HIDDEN = new Set(['p10']); // 연산적 시
 
@@ -30,6 +59,7 @@ export const works: Work[] = projects
     .map((project) => ({
         project,
         ...splitTitle(project.title),
+        medium: mediumOf(project),
         ...parseYouTube(project.youtubeUrl),
     }));
 
@@ -59,14 +89,10 @@ export const FEATURED: { id: string; where: string; line: string }[] = [
 ];
 
 // 첫 화면 아래에서 화면 가득 이어 트는 주요 작업. 첫 화면과 겹치지 않게 고른다.
-export const SCENES: { id: string; where: string; line: string }[] = [
-    {
-        id: 'p8',
-        where: '철판, 피에조 마이크, 스피커',
-        line: '우리는 음악을 연주한 것이 아니다. 소리의 조형물을 세웠다.',
-    },
-    { id: 'p18', where: '음악 · 영상', line: 'utf8 - hexadecimal - decode - french' },
-    { id: 'p20', where: '숏필름', line: '노코시타쿠 나이데스네' },
+export const SCENES: { id: string; line: string }[] = [
+    { id: 'p8', line: '우리는 음악을 연주한 것이 아니다. 소리의 조형물을 세웠다.' },
+    { id: 'p18', line: 'utf8 - hexadecimal - decode - french' },
+    { id: 'p20', line: '노코시타쿠 나이데스네' },
 ];
 
 export const ARCHIVE_TABS: { tag: string | null; label: string }[] = [

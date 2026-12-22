@@ -112,7 +112,7 @@ export default function Hero() {
                 </button>
                 <Link href={href} className="screen-link">
                     <div key={work.project.id} className="screen-label screen-label-enter" aria-live="polite">
-                        <p className="screen-medium">{work.project.category.trim()} · {work.project.year}</p>
+                        <p className="screen-medium">{work.medium} · {work.project.year}</p>
                         <h1>{work.title} <span aria-hidden="true">↗</span></h1>
                         <p className="screen-line">{line}</p>
                     </div>

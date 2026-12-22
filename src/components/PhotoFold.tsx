@@ -1,7 +1,33 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import WorkImage from './WorkImage';
+import WorkImage, { imageAsset } from './WorkImage';
+
+type Photo = { source: string; index: number; ratio: number };
+
+// 원래 비율 그대로, 한 줄의 높이가 같아지도록 묶는다.
+function toRows(images: string[]): Photo[][] {
+    const assets = images.map(imageAsset);
+    // 작은 원본은 크게 늘리면 흐려지므로 한 줄에 더 많이 놓는다.
+    const target = assets.some(asset => asset.width < 1000) ? 4.9 : 2.4;
+    const photos = images.map((source, index) => ({ source, index, ratio: assets[index].width / assets[index].height }));
+    const rows: Photo[][] = [];
+    let row: Photo[] = [];
+    const sum = (list: Photo[]) => list.reduce((total, photo) => total + photo.ratio, 0);
+    for (const photo of photos) {
+        row.push(photo);
+        if (sum(row) >= target) {
+            rows.push(row);
+            row = [];
+        }
+    }
+    if (row.length) {
+        // 세로 사진 한 장만 남으면 윗줄에 붙인다.
+        if (rows.length && sum(row) < 1.2) rows[rows.length - 1].push(...row);
+        else rows.push(row);
+    }
+    return rows;
+}
 
 export default function PhotoFold({ images, title }: { images: string[]; title: string }) {
     const [active, setActive] = useState(0);
@@ -11,31 +37,31 @@ export default function PhotoFold({ images, title }: { images: string[]; title: 
     const label = (i: number) => `${title} 기록 사진 ${i + 1}`;
 
     return (
-        <section className="photo-fold" aria-label="작업 기록 사진"
-            onKeyDown={event => {
-                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-                    event.preventDefault();
-                    step(event.key === 'ArrowLeft' ? -1 : 1);
-                }
-            }}>
-            <div className="fold-head">
-                <h2>기록 사진</h2>
-                {images.length > 1 && <div>
-                    <button type="button" aria-label="이전 기록 사진" onClick={() => step(-1)}>←</button>
-                    <span className="meta-index text-muted" aria-live="polite">{active + 1} / {images.length}</span>
-                    <button type="button" aria-label="다음 기록 사진" onClick={() => step(1)}>→</button>
-                </div>}
-            </div>
-            <div className="fold-strip">
-                {images.map((source, i) => (
-                    <button key={source} type="button" aria-pressed={active === i}
-                        aria-label={label(i) + (active === i ? ' 크게 보기' : ' 펼치기')}
-                        onClick={() => active === i ? dialog.current?.showModal() : setActive(i)}>
-                        <WorkImage source={source} alt="" sizes="(min-width: 768px) 75vw, 100vw" />
-                    </button>
-                ))}
-            </div>
+        <section className="photo-wall" aria-label="작업 기록 사진">
+            <h2>기록 사진</h2>
+            {toRows(images).map(row => (
+                <div key={row[0].source} className="photo-row">
+                    {row.map(({ source, index, ratio }) => (
+                        <button key={source} type="button" aria-label={label(index) + ' 크게 보기'}
+                            style={{
+                                flexGrow: ratio,
+                                aspectRatio: ratio,
+                                maxWidth: row.length === 1 ? `min(100%, ${(ratio * 84).toFixed(1)}svh)` : undefined,
+                            }}
+                            onClick={() => { setActive(index); dialog.current?.showModal(); }}>
+                            <WorkImage source={source} alt=""
+                                sizes={`(min-width: 768px) ${Math.ceil(95 / row.length)}vw, 100vw`} />
+                        </button>
+                    ))}
+                </div>
+            ))}
             <dialog ref={dialog} className="photo-viewer" aria-label={title + ' 사진 크게 보기'}
+                onKeyDown={event => {
+                    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        step(event.key === 'ArrowLeft' ? -1 : 1);
+                    }
+                }}
                 onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }}
                 onTouchStart={event => { touch.current = event.touches.length === 1 ? event.touches[0].clientX : null; }}
                 onTouchEnd={event => {

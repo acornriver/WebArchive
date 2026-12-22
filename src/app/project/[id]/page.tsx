@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const details = workDetails[id];
     const description =
         details?.summary ??
-        `${work.title}, ${work.project.year}. acornriver(강민혁)의 ${work.project.category.trim()} 작업과 기록.`;
+        `${work.title}, ${work.project.year}. acornriver(강민혁)의 ${work.medium} 작업과 기록.`;
     const url = `/project/${id}/`;
     const image = imageAsset(work.project.thumbnail);
     return {
@@ -57,7 +57,7 @@ export default async function ProjectDetail({ params }: Props) {
     const next = works[index + 1];
 
     const facts = [
-        ['매체', details?.medium ?? project.category.trim()],
+        ['매체', work.medium],
         ['연도', project.year],
         ['역할', details?.role],
         ['장소', details?.venue],
@@ -138,7 +138,7 @@ export default async function ProjectDetail({ params }: Props) {
                         작업 노트
                     </h2>
                     <p className="meta-index mt-2 text-muted">
-                        {work.project.category.trim()} · {project.year}
+                        {work.medium} · {project.year}
                     </p>
                 </div>
 
