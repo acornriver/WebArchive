@@ -3,14 +3,14 @@
 import { useRef, useState } from 'react';
 import WorkImage, { imageAsset } from './WorkImage';
 
-type Photo = { source: string; index: number; ratio: number };
+type Photo = { source: string; index: number; ratio: number; width: number };
 
 // 원래 비율 그대로, 한 줄의 높이가 같아지도록 묶는다.
 function toRows(images: string[]): Photo[][] {
     const assets = images.map(imageAsset);
     // 작은 원본은 크게 늘리면 흐려지므로 한 줄에 더 많이 놓는다.
     const target = assets.some(asset => asset.width < 1000) ? 4.9 : 2.4;
-    const photos = images.map((source, index) => ({ source, index, ratio: assets[index].width / assets[index].height }));
+    const photos = images.map((source, index) => ({ source, index, ratio: assets[index].width / assets[index].height, width: assets[index].width }));
     const rows: Photo[][] = [];
     let row: Photo[] = [];
     const sum = (list: Photo[]) => list.reduce((total, photo) => total + photo.ratio, 0);
@@ -29,6 +29,13 @@ function toRows(images: string[]): Photo[][] {
     return rows;
 }
 
+// 작은 원본은 고해상도 화면에서도 흐리지 않을 만큼만 키우고, 남는 자리는 비워 둔다.
+function rowLimit(row: Photo[]): number | undefined {
+    const total = row.reduce((sum, photo) => sum + photo.ratio, 0);
+    const limits = row.filter(photo => photo.width < 1000).map(photo => (photo.width / 1.5) * (total / photo.ratio));
+    return limits.length ? Math.round(Math.min(...limits)) : undefined;
+}
+
 export default function PhotoFold({ images, title }: { images: string[]; title: string }) {
     const [active, setActive] = useState(0);
     const dialog = useRef<HTMLDialogElement>(null);
@@ -40,7 +47,7 @@ export default function PhotoFold({ images, title }: { images: string[]; title: 
         <section className="photo-wall" aria-label="작업 기록 사진">
             <h2>기록 사진</h2>
             {toRows(images).map(row => (
-                <div key={row[0].source} className="photo-row">
+                <div key={row[0].source} className="photo-row" style={{ maxWidth: rowLimit(row) }}>
                     {row.map(({ source, index, ratio }) => (
                         <button key={source} type="button" aria-label={label(index) + ' 크게 보기'}
                             style={{

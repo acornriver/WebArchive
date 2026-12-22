@@ -1,12 +1,16 @@
 'use client';
 
-import { useId, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 
-// 이름을 세로로 가늘게 나눈 한 장의 판으로 다룬다.
+// 이름을 세로로 가늘게 나눈 한 장의 판으로 다룬다. 영상 위에서도 가볍도록 캔버스에 그린다.
 // 평소에는 약하게 일렁이고, 잡아당기면 휘고, 놓으면 떨림이 양옆으로 번지다 잦아든다.
 const COUNT = 112;
 const WIDTH = 1200;
+const HEIGHT = 340;
 const STEP = WIDTH / COUNT;
+// 휘어 나간 글자가 잘리지 않도록 캔버스를 글자 칸보다 넉넉히 잡는다.
+const PAD_X = 20;
+const PAD_Y = 200;
 
 const DT = 0.002; // 물리 계산 간격(초). 화면 주사율과 무관하다.
 const TENSION = 38000; // 떨림이 옆으로 번지는 빠르기
@@ -15,21 +19,48 @@ const DAMPING = 4.4; // 잦아드는 빠르기
 const MAX_PULL = 130; // 아무리 당겨도 이 이상 휘지 않는다
 const BEND = 0.1; // 당긴 자리 주변이 함께 휘는 폭
 
+const FONT = "500 300px 'Pretendard Variable', Pretendard, sans-serif";
+const WORD = 'acornriver';
+
+// 글자를 화면 해상도로 한 번만 그려 둔다. 움직일 때는 이 그림의 세로 조각만 옮긴다.
+function drawWord(scale: number): HTMLCanvasElement {
+    const word = document.createElement('canvas');
+    word.width = Math.ceil((WIDTH + PAD_X * 2) * scale);
+    word.height = Math.ceil(HEIGHT * scale);
+    const ink = word.getContext('2d')!;
+    ink.font = FONT;
+    const tracking = -19;
+    // 앞 글자까지의 폭으로 자리를 잡아 커닝을 살린다.
+    const at = Array.from(WORD, (letter, i) =>
+        ink.measureText(WORD.slice(0, i + 1)).width - ink.measureText(letter).width + tracking * i);
+    // 글자의 왼쪽 끝과 오른쪽 끝을 화면 여백에 정확히 맞춘다.
+    const left = -ink.measureText(WORD[0]).actualBoundingBoxLeft;
+    const right = at[WORD.length - 1] + ink.measureText(WORD[WORD.length - 1]).actualBoundingBoxRight;
+    const squeeze = WIDTH / (right - left);
+    ink.setTransform(scale * squeeze, 0, 0, scale, (PAD_X - left * squeeze) * scale, 0);
+    ink.fillStyle = '#f6f6ef';
+    at.forEach((x, i) => ink.fillText(WORD[i], x, 262));
+    return word;
+}
+
 const plate = () => ({ u: new Float32Array(COUNT), v: new Float32Array(COUNT) });
 
 export default function Resonance({ phase, visible }: { phase: number; visible: boolean }) {
-    const id = useId().replace(/[^a-z0-9]/gi, '');
     const ref = useRef<SVGSVGElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
     // 작업을 넘겨도 떨림이 끊기지 않도록 effect 바깥에 둔다.
     const state = useRef<ReturnType<typeof plate> | null>(null);
 
     useEffect(() => {
         const svg = ref.current;
+        const canvas = canvasRef.current;
+        const brush = canvas?.getContext('2d');
         const stage = svg?.closest('section');
         const handle = svg?.closest('button');
-        if (!stage || !svg || !handle || !visible) return;
+        if (!stage || !svg || !canvas || !brush || !handle || !visible) return;
         const { u, v } = (state.current ??= plate());
-        const parts = svg.querySelectorAll('use');
+        let word: HTMLCanvasElement | null = null, scale = 1, alive = true;
+        const lift = new Float32Array(COUNT + 1); // 조각 경계마다의 높이
         const reduce = matchMedia('(prefers-reduced-motion: reduce)');
         const rest = [0.63, 0.28, 0.78, 0.45][phase % 4];
         let center = rest, target = rest, intensity = .34, frame = 0;
@@ -73,7 +104,7 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
             frame = requestAnimationFrame(paint);
             const responding = now - lastInput < 950;
             const moving = Boolean(grab) || ringing;
-            if (!moving && now - last < (responding ? 15 : 32)) return;
+            if (!moving && now - last < (responding ? 7 : 30)) return;
             const dt = Math.min(50, now - last);
             last = now;
             clock += dt * .001;
@@ -83,23 +114,45 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
             const force = moving ? 0 : responding ? .7 : .34 + .08 * Math.sin(clock * 1.35);
             center += (goal - center) * (1 - Math.exp(-dt / (responding ? 90 : 560)));
             intensity += (force - intensity) * (1 - Math.exp(-dt / (moving ? 90 : 420)));
-            parts.forEach((part, i) => {
-                const d = (i + .5) / COUNT - center;
-                const near = Math.abs(d) <= .36;
-                if (!near && !moving) {
-                    if (part.hasAttribute('transform')) part.removeAttribute('transform');
-                    return;
-                }
-                const envelope = near ? Math.exp(-d * d * 75) * intensity : 0;
-                const wave = d * 66 - clock * .72;
-                const ripple = Math.sin(wave) * envelope * 38;
-                const rippleSlope = (Math.cos(wave) * 66 - Math.sin(wave) * 150 * d) * envelope * 38 / WIDTH;
-                // 이웃한 조각끼리 기울기를 맞춰, 크게 휘어도 계단처럼 끊기지 않는다.
-                const slope = rippleSlope + (u[Math.min(COUNT - 1, i + 1)] - u[Math.max(0, i - 1)]) / (2 * STEP);
-                const y = ripple + u[i] - slope * (i + .5) * STEP;
-                part.setAttribute('transform', `matrix(1 ${slope.toFixed(4)} 0 1 0 ${y.toFixed(2)})`);
-            });
+            render();
         };
+        const render = () => {
+            if (!word) return;
+            for (let i = 0; i <= COUNT; i++) {
+                const d = i / COUNT - center;
+                const ripple = Math.sin(d * 66 - clock * .72) * Math.exp(-d * d * 75) * intensity * 38;
+                lift[i] = ripple + (u[Math.max(0, i - 1)] + u[Math.min(COUNT - 1, i)]) / 2;
+            }
+            brush.setTransform(1, 0, 0, 1, 0, 0);
+            brush.clearRect(0, 0, canvas.width, canvas.height);
+            // 양 끝 조각은 여백까지 맡는다. 이웃 조각은 경계의 높이를 나눠 가져 이음매가 없다.
+            for (let i = 0; i < COUNT; i++) {
+                const from = i === 0 ? 0 : Math.round((PAD_X + i * STEP) * scale);
+                const to = i === COUNT - 1 ? word.width : Math.round((PAD_X + (i + 1) * STEP) * scale);
+                const slope = (lift[i + 1] - lift[i]) / STEP;
+                const y = (PAD_Y + lift[i] - slope * (PAD_X + i * STEP)) * scale;
+                brush.setTransform(1, slope, 0, 1, 0, y);
+                brush.drawImage(word, from, 0, to - from, word.height, from, 0, to - from, word.height);
+            }
+        };
+        const resize = () => {
+            const box = svg.getBoundingClientRect();
+            if (!alive || !box.width) return;
+            const css = Math.min(svg.clientWidth / WIDTH, svg.clientHeight / HEIGHT);
+            scale = css * Math.min(2, devicePixelRatio || 1);
+            word = drawWord(scale);
+            canvas.width = word.width;
+            canvas.height = Math.ceil((HEIGHT + PAD_Y * 2) * scale);
+            canvas.style.width = `${(WIDTH + PAD_X * 2) * css}px`;
+            canvas.style.height = `${(HEIGHT + PAD_Y * 2) * css}px`;
+            canvas.style.left = `${(svg.clientWidth - WIDTH * css) / 2 - PAD_X * css}px`;
+            canvas.style.top = `${(svg.clientHeight - HEIGHT * css) / 2 - PAD_Y * css}px`;
+            render();
+            // 캔버스가 준비되면 같은 자리의 정적인 글자를 감춘다.
+            svg.style.opacity = '0';
+        };
+        const sizer = new ResizeObserver(resize);
+        document.fonts.load(FONT, WORD).catch(() => []).then(() => { if (alive) sizer.observe(svg); });
         const sync = () => {
             cancelAnimationFrame(frame);
             if (reduce.matches) {
@@ -107,7 +160,8 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
                 u.fill(0);
                 v.fill(0);
                 ringing = false;
-                parts.forEach(part => part.removeAttribute('transform'));
+                intensity = 0;
+                render();
                 return;
             }
             if (inView && !document.hidden) frame = requestAnimationFrame(paint);
@@ -158,6 +212,8 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
         window.addEventListener('pointerup', letGo);
         window.addEventListener('pointercancel', letGo);
         return () => {
+            alive = false;
+            sizer.disconnect();
             cancelAnimationFrame(frame);
             observer.disconnect();
             document.removeEventListener('visibilitychange', sync);
@@ -171,17 +227,12 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
     }, [phase, visible]);
 
     return (
-        <svg ref={ref} className="resonance" viewBox="0 0 1200 340" aria-hidden="true" focusable="false">
-            <defs>
-                <text id={id+'word'} x="-6" y="262" fontSize="300" fontWeight="500" letterSpacing="-19"
-                    textLength="1200" lengthAdjust="spacingAndGlyphs">acornriver</text>
-            </defs>
-            {Array.from({ length: COUNT }, (_, i) => (
-                <g key={i}>
-                    <clipPath id={id+'cut'+i}><rect x={i*STEP-.35} y="-200" width={STEP+.7} height="740" /></clipPath>
-                    <g clipPath={`url(#${id}cut${i})`}><use href={'#'+id+'word'} /></g>
-                </g>
-            ))}
-        </svg>
+        <span className="resonance" aria-hidden="true">
+            <svg ref={ref} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} focusable="false">
+                <text x="-6" y="262" fontSize="300" fontWeight="500" letterSpacing="-19"
+                    textLength={WIDTH} lengthAdjust="spacingAndGlyphs">{WORD}</text>
+            </svg>
+            <canvas ref={canvasRef} />
+        </span>
     );
 }

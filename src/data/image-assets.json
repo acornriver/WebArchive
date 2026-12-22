@@ -288,22 +288,22 @@
   },
   "asset/WebIndependence/04미리별/미리별_썸네일, 2023, acornriver.png": {
     "width": 640,
-    "height": 480,
-    "src": "/media/290b563c63f453a7-640.webp",
+    "height": 358,
+    "src": "/media/3ea659f93aa4a130-640.webp",
     "variants": [
       {
-        "src": "/media/290b563c63f453a7-640.webp",
+        "src": "/media/3ea659f93aa4a130-640.webp",
         "width": 640
       }
     ]
   },
   "asset/WebIndependence/04미리별/미리별1.jpg": {
     "width": 640,
-    "height": 480,
-    "src": "/media/290b563c63f453a7-640.webp",
+    "height": 358,
+    "src": "/media/3ea659f93aa4a130-640.webp",
     "variants": [
       {
-        "src": "/media/290b563c63f453a7-640.webp",
+        "src": "/media/3ea659f93aa4a130-640.webp",
         "width": 640
       }
     ]
@@ -481,14 +481,22 @@
       }
     ]
   },
-  "asset/WebIndependence/08디지털기반의인스톨레이션-철의언어/디지털 기반의 인스톨레이션 철의 언어 _썸네일 2024,  acornriver.jpeg": {
-    "width": 640,
-    "height": 480,
-    "src": "/media/c0fe851284b27a01-640.webp",
+  "asset/WebIndependence/08디지털기반의인스톨레이션-철의언어/철의언어3.png": {
+    "width": 1500,
+    "height": 843,
+    "src": "/media/8cfa5e7bd6e477ce-1500.webp",
     "variants": [
       {
-        "src": "/media/c0fe851284b27a01-640.webp",
+        "src": "/media/8cfa5e7bd6e477ce-640.webp",
         "width": 640
+      },
+      {
+        "src": "/media/8cfa5e7bd6e477ce-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/8cfa5e7bd6e477ce-1500.webp",
+        "width": 1500
       }
     ]
   },
@@ -519,25 +527,6 @@
       {
         "src": "/media/66819e72cc54045a-800.webp",
         "width": 800
-      }
-    ]
-  },
-  "asset/WebIndependence/08디지털기반의인스톨레이션-철의언어/철의언어3.png": {
-    "width": 1500,
-    "height": 843,
-    "src": "/media/8cfa5e7bd6e477ce-1500.webp",
-    "variants": [
-      {
-        "src": "/media/8cfa5e7bd6e477ce-640.webp",
-        "width": 640
-      },
-      {
-        "src": "/media/8cfa5e7bd6e477ce-1280.webp",
-        "width": 1280
-      },
-      {
-        "src": "/media/8cfa5e7bd6e477ce-1500.webp",
-        "width": 1500
       }
     ]
   },

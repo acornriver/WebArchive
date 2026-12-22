@@ -106,7 +106,7 @@ export default async function ProjectDetail({ params }: Props) {
             </header>
 
             {/* Exhibition Wall Label + Summary */}
-            <div className="grid grid-cols-1 gap-10 border-t border-rule pt-7 pb-10 md:grid-cols-12 md:pb-14">
+            <div className="grid grid-cols-1 gap-10 pt-2 pb-10 md:grid-cols-12 md:pb-14">
                 <dl className="grid content-start gap-3 text-sm md:col-span-5">
                     {facts.map(([label, value]) => (
                         <div
@@ -131,15 +131,12 @@ export default async function ProjectDetail({ params }: Props) {
             {/* Artist Note Essay */}
             <section
                 aria-labelledby="note-heading"
-                className="mt-16 grid grid-cols-1 gap-x-10 gap-y-6 border-t border-rule pt-10 md:mt-24 md:grid-cols-12 md:pt-14"
+                className="mt-16 grid grid-cols-1 gap-x-10 gap-y-6 md:mt-28 md:grid-cols-12"
             >
                 <div className="md:col-span-4">
-                    <h2 id="note-heading" className="text-sm font-medium text-ink">
+                    <h2 id="note-heading" className="section-title">
                         작업 노트
                     </h2>
-                    <p className="meta-index mt-2 text-muted">
-                        {work.medium} · {project.year}
-                    </p>
                 </div>
 
                 <div className="note prose min-w-0 max-w-[68ch] md:col-span-7 md:col-start-6">
@@ -161,14 +158,14 @@ export default async function ProjectDetail({ params }: Props) {
             {/* Prev / Next Diptych Navigation */}
             <nav
                 aria-label="다른 작업"
-                className="mt-20 grid grid-cols-2 gap-5 border-t border-rule-strong pt-7 md:mt-36 md:gap-8 md:pt-8"
+                className="mt-20 grid grid-cols-2 gap-5 border-t border-rule pt-7 md:mt-32 md:gap-8 md:pt-8"
             >
                 <div>
                     {prev && (
                         <Link href={`/project/${prev.project.id}`} className="group block">
-                            <span className="meta-index inline-flex items-center gap-1.5 text-muted transition-colors group-hover:text-ink">
+                            <span className="inline-flex text-sm items-center gap-1.5 text-muted transition-colors group-hover:text-ink">
                                 <span aria-hidden className="inline-block transition-transform duration-200 group-hover:-translate-x-1">←</span>
-                                <span>이전 · {prev.number}</span>
+                                <span>이전</span>
                             </span>
                             <span className="display-title mt-2 block text-lg transition-colors group-hover:text-accent md:text-3xl">
                                 {prev.title}
@@ -179,8 +176,8 @@ export default async function ProjectDetail({ params }: Props) {
                 <div className="text-right">
                     {next && (
                         <Link href={`/project/${next.project.id}`} className="group block">
-                            <span className="meta-index inline-flex items-center gap-1.5 text-muted transition-colors group-hover:text-ink">
-                                <span>{next.number} · 다음</span>
+                            <span className="inline-flex text-sm items-center gap-1.5 text-muted transition-colors group-hover:text-ink">
+                                <span>다음</span>
                                 <span aria-hidden className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span>
                             </span>
                             <span className="display-title mt-2 block text-lg transition-colors group-hover:text-accent md:text-3xl">

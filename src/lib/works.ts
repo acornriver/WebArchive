@@ -48,11 +48,12 @@ function mediumOf(project: Project): string {
 
 // 가운데를 자르면 여백만 남는 썸네일의 초점
 export const THUMB_FOCUS: Record<string, CSSProperties> = {
-    p19: { objectPosition: '100% 50%', transform: 'scale(2.5)', transformOrigin: '90% 50%' }, // TaBaCo의 돌 사진
+    // TaBaCo: 돌 사진을 가운데에 두고, 남는 자리는 원본과 같은 회색으로 잇는다.
+    p19: { objectPosition: '100% 50%', transform: 'scale(1.4)', transformOrigin: '134% 50%', boxShadow: '0 0 0 100vw #dcdbd7', outline: '3px solid #dcdbd7', outlineOffset: '-2px' },
 };
 
 // 사이트에 싣지 않는 작업. 이력(cv.json)에는 그대로 남는다.
-const HIDDEN = new Set(['p10']); // 연산적 시
+const HIDDEN = new Set(['p10', 'p15']); // 연산적 시, 다민프로젝트 01
 
 export const works: Work[] = projects
     .filter((project) => !HIDDEN.has(project.id))
@@ -67,7 +68,7 @@ export const getWork = (id: string) => works.find((w) => w.project.id === id);
 
 // 첫 화면에 트는 작업
 export const HERO_ID = 'p17';
-export const HERO_LINE = '철판은 송신자이자 수신자이자 공명체다.';
+export const HERO_LINE = '철판에서 난 소리를 다시 철판에 틀었다.';
 
 // 첫 화면에서 대표 작업 다음으로 넘겨보는 작업. where: 어디서 무엇으로, line: 작업 노트에서 가져온 한 문장.
 export const FEATURED: { id: string; where: string; line: string }[] = [
@@ -90,7 +91,7 @@ export const FEATURED: { id: string; where: string; line: string }[] = [
 
 // 첫 화면 아래에서 화면 가득 이어 트는 주요 작업. 첫 화면과 겹치지 않게 고른다.
 export const SCENES: { id: string; line: string }[] = [
-    { id: 'p8', line: '우리는 음악을 연주한 것이 아니다. 소리의 조형물을 세웠다.' },
+    { id: 'p8', line: '스피커 안에는 울림판이 있었다.' },
     { id: 'p18', line: 'utf8 - hexadecimal - decode - french' },
     { id: 'p20', line: '노코시타쿠 나이데스네' },
 ];

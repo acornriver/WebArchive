@@ -34,7 +34,7 @@ export default function About() {
     return (
         <section
             id="about"
-            className="mx-auto max-w-[1600px] border-t border-rule px-5 pt-20 md:px-10 md:pt-32"
+            className="mx-auto max-w-[1600px] px-5 pt-20 md:px-10 md:pt-32"
         >
             <div className="grid grid-cols-1 gap-14 pb-24 md:grid-cols-12">
                 <div className="md:col-span-4">
@@ -71,7 +71,7 @@ export default function About() {
                 <div className="cv md:col-span-7 md:col-start-6">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{cvBody}</ReactMarkdown>
                     <h3>다루는 것</h3>
-                    <p className="meta-index leading-loose text-muted">
+                    <p className="leading-loose">
                         {skills.map((skill, i) => (
                             <span key={skill}>
                                 {i > 0 && ' · '}

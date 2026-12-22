@@ -17,7 +17,7 @@ export const workDetails: Record<string, WorkDetails> = {
     p8: {
         medium: '설치 · 사운드 퍼포먼스', role: '전시기획 총괄, 공동작업', venue: '서울예술대학교',
         materials: '철판, 피에조 마이크, 스피커, 믹서, MIDI 피아노',
-        summary: '철의 공명주파수에 해당하는 부분을 증폭해 재생성하여 울리게 되는 철판의 소리를 녹음하여 다시 철판으로 재생한다.',
+        summary: '철판이 가장 잘 울리는 소리를 키워 녹음하고, 그 소리를 다시 철판으로 틀었다.',
     },
     p11: {
         medium: '인터랙티브 사운드 퍼포먼스', role: '공동작업', collaborators: 'acornriver, 김승민, 우성현',
@@ -31,7 +31,7 @@ export const workDetails: Record<string, WorkDetails> = {
     p17: {
         medium: '사운드 퍼포먼스', role: '공동작업', venue: 'SIA Digitalarts Festival · 서울예술대학교',
         collaborators: '강민혁(acornriver), 우성현, 전은지, 김해든', materials: '철판, 마이크, 트랜스듀서, 실시간 오디오 분석',
-        summary: '철판은 송신자이자 수신자이자 공명체다. 마이크로 수음된 철판의 소리는 실시간으로 분석되어 공명 주파수 대역이 선택적으로 증폭되고, 다시 철판 위의 트랜스듀서를 통해 재생된다.',
+        summary: '철판에서 난 소리를 다시 철판에 틀었다.',
     },
     p18: { medium: '음악 · 영상', role: '음악, 영상 제작', summary: 'utf8 - hexadecimal - decode - french' },
     p20: { medium: '숏필름', role: '1인 제작', summary: '노코시타쿠 나이데스네' },

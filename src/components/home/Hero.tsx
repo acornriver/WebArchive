@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState, type PointerEvent } from 'react';
 import Link from 'next/link';
 import Resonance from './Resonance';
+import WorkImage from '@/components/WorkImage';
 import WorkVideo, { VideoStatus } from '@/components/WorkVideo';
 import { FEATURED, HERO_ID, HERO_LINE, getWork } from '@/lib/works';
 
@@ -120,8 +121,7 @@ export default function Hero() {
                 <div className="screen-tools">
                     {work.videoId && (
                         <button type="button" onClick={togglePlayback}>
-                            {status === 'playing' && <span className="live-dot" aria-hidden="true" />}
-                            <span>{isRunning ? '정지' : status === 'error' ? '다시 재생' : '재생'}</span>
+                                                        <span>{isRunning ? '정지' : status === 'error' ? '다시 재생' : '재생'}</span>
                         </button>
                     )}
                     {status === 'playing' && (
@@ -136,16 +136,15 @@ export default function Hero() {
                     <button
                         key={item.project.id}
                         type="button"
+                        aria-label={item.title}
                         aria-pressed={activeIndex === i}
                         onClick={() => selectReel(i)}
                     >
-                        <span className="reel-num">{item.number}</span>
-                        <span className="reel-title">{item.title}</span>
+                        <WorkImage source={item.project.thumbnail} alt="" sizes="200px" />
                     </button>
                 ))}
             </div>
             <p className="sr-only">{where}</p>
-            <a className="descend" href="#selected" aria-label="주요 작업으로 이동">↓</a>
         </section>
     );
 }
