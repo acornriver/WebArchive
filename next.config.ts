@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   trailingSlash: true,
+  // 개발 서버가 AGENTS.md를 자동으로 만들지 않게 한다
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;
