@@ -39,7 +39,7 @@ export const getWork = (id: string) => works.find((w) => w.project.id === id);
 export const HERO_ID = 'p17';
 export const HERO_LINE = '철판은 송신자이자 수신자이자 공명체다.';
 
-// 주요 작업. where: 어디서 무엇으로, line: 작업 노트에서 가져온 한 문장.
+// 첫 화면에서 대표 작업 다음으로 넘겨보는 작업. where: 어디서 무엇으로, line: 작업 노트에서 가져온 한 문장.
 export const FEATURED: { id: string; where: string; line: string }[] = [
     {
         id: 'p16',
@@ -56,6 +56,17 @@ export const FEATURED: { id: string; where: string; line: string }[] = [
         where: '기획·연출·촬영·편집 · 제16회 BIKY 리본 더 비키 부문 수상',
         line: '고3이 된 민혁은 카메라를 들고 자신의 길을 찾는 영상을 찍기 시작한다.',
     },
+];
+
+// 첫 화면 아래에서 화면 가득 이어 트는 주요 작업. 첫 화면과 겹치지 않게 고른다.
+export const SCENES: { id: string; where: string; line: string }[] = [
+    {
+        id: 'p8',
+        where: '철판, 피에조 마이크, 스피커',
+        line: '우리는 음악을 연주한 것이 아니다. 소리의 조형물을 세웠다.',
+    },
+    { id: 'p18', where: '음악 · 영상', line: 'utf8 - hexadecimal - decode - french' },
+    { id: 'p20', where: '숏필름', line: '노코시타쿠 나이데스네' },
 ];
 
 export const ARCHIVE_TABS: { tag: string | null; label: string }[] = [

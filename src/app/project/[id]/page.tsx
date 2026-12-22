@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkBreaks from 'remark-breaks';
 import PhotoFold from '@/components/PhotoFold';
+import DetailVideo from '@/components/DetailVideo';
 import WorkImage, { imageAsset } from '@/components/WorkImage';
 import { workDetails } from '@/data/work-details';
 import { works } from '@/lib/works';
@@ -66,9 +67,18 @@ export default async function ProjectDetail({ params }: Props) {
     ].filter(([, value]) => value);
 
     return (
-        <main id="main-content" className="mx-auto max-w-[1600px] px-5 pb-16 md:px-10 md:pb-24">
-            {/* Monograph Folio Header */}
-            <header className="pt-10 pb-8 md:pt-16 md:pb-12">
+        <main id="main-content">
+            {/* 영상이 먼저, 제목과 정보는 그 아래 */}
+            <div className="detail-stage">
+                {work.videoId ? (
+                    <DetailVideo videoId={work.videoId} start={work.start} poster={project.thumbnail} title={work.title} />
+                ) : (
+                    <WorkImage source={project.thumbnail} alt={work.title} priority />
+                )}
+            </div>
+
+            <div className="mx-auto max-w-[1600px] px-5 pb-16 md:px-10 md:pb-24">
+            <header className="pt-5 pb-8 md:pt-6 md:pb-12">
                 <div className="flex items-center justify-between gap-4">
                     <Link
                         href="/#works"
@@ -77,7 +87,17 @@ export default async function ProjectDetail({ params }: Props) {
                         <span aria-hidden>←</span>
                         <span>아카이브</span>
                     </Link>
-
+                    {project.youtubeUrl && (
+                        <a
+                            href={project.youtubeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-sm text-muted underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                        >
+                            <span>YouTube</span>
+                            <span aria-hidden>↗</span>
+                        </a>
+                    )}
                 </div>
 
                 <h1 className="display-title detail-name">
@@ -105,41 +125,6 @@ export default async function ProjectDetail({ params }: Props) {
                     </p>
                 )}
             </div>
-
-            {/* Dark Projection Stage */}
-            <div className={`relative z-0 isolate w-full bg-stage ${work.videoId ? 'aspect-video' : ''}`}>
-                {work.videoId ? (
-                    <iframe
-                        className="absolute inset-0 h-full w-full"
-                        src={`https://www.youtube.com/embed/${work.videoId}?controls=1&rel=0&playsinline=1&start=${work.start}`}
-                        allow="autoplay; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        title={work.title}
-                        referrerPolicy="strict-origin-when-cross-origin"
-                    />
-                ) : (
-                    <WorkImage
-                        source={project.thumbnail}
-                        alt={work.title}
-                        priority
-                        className="max-h-[82svh] w-full object-contain"
-                    />
-                )}
-            </div>
-
-            {project.youtubeUrl && (
-                <div className="mt-3 flex justify-end">
-                    <a
-                        href={project.youtubeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 py-1 text-sm text-muted underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                    >
-                        <span>YouTube</span>
-                        <span aria-hidden>↗</span>
-                    </a>
-                </div>
-            )}
 
             {project.images.length > 0 && <PhotoFold images={project.images} title={work.title} />}
 
@@ -205,6 +190,7 @@ export default async function ProjectDetail({ params }: Props) {
                     )}
                 </div>
             </nav>
+            </div>
         </main>
     );
 }

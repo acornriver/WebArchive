@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type PointerEvent } from 'react';
 import Link from 'next/link';
 import Resonance from './Resonance';
 import WorkVideo, { VideoStatus } from '@/components/WorkVideo';
@@ -43,6 +43,10 @@ export default function Hero() {
         if (next !== 'playing') setSoundOn(false);
     }, []);
 
+    // 끌고 난 뒤의 클릭은 무시한다(이름 숨기기, 작업 열기가 눌리지 않게).
+    const press = useRef<{ x: number; y: number } | null>(null);
+    const dragged = useRef(false);
+
     const current = resolvedReel[activeIndex] ?? resolvedReel[0];
     if (!current) return null;
 
@@ -55,6 +59,26 @@ export default function Hero() {
         setSoundOn(false);
         setStatus('idle');
         setRetry(0);
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+        if (!event.isPrimary) return;
+        press.current = { x: event.clientX, y: event.clientY };
+        dragged.current = false;
+    };
+    const onPointerMove = (event: PointerEvent) => {
+        if (!press.current || !event.isPrimary) return;
+        if (Math.hypot(event.clientX - press.current.x, event.clientY - press.current.y) > 6) dragged.current = true;
+    };
+    // 손가락으로 옆으로 밀면 이전·다음 작업으로 넘어간다.
+    const onPointerUp = (event: PointerEvent) => {
+        if (!press.current || !event.isPrimary) return;
+        const dx = event.clientX - press.current.x;
+        const dy = event.clientY - press.current.y;
+        press.current = null;
+        if (event.pointerType === 'mouse' || Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+        const count = resolvedReel.length;
+        selectReel((activeIndex + (dx < 0 ? 1 : -1) + count) % count);
     };
 
     const togglePlayback = () => {
@@ -70,7 +94,14 @@ export default function Hero() {
     const href = `/project/${work.project.id}/`;
     return (
         <section className="projection" aria-label="대표 작업 상영">
-            <div className="screen">
+            <div className="screen" onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp} onPointerCancel={() => { press.current = null; }}
+                onClickCapture={event => {
+                    if (!dragged.current || event.detail === 0) return;
+                    dragged.current = false;
+                    event.preventDefault();
+                    event.stopPropagation();
+                }}>
                 <WorkVideo key={work.project.id} videoId={work.videoId} start={work.start}
                     poster={work.project.thumbnail} alt={work.title} priority active={!paused}
                     soundOn={soundOn} retry={retry} onStatus={onStatus} />
