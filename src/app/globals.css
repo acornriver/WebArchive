@@ -199,6 +199,18 @@ body {
   line-height: 1.7;
 }
 
+/* 긴 암호문은 네 줄만 보이고 아래로 갈수록 흐려진다. 접혀 있을 때는 암호문 어디를 눌러도 풀린다. */
+.cipher { position: relative; scroll-margin-top: 96px; }
+.cipher p { margin-bottom: 0; white-space: pre-line; }
+.cipher-code { color: var(--muted); word-break: break-all; transition: color 260ms ease; }
+.cipher[data-open=false] p { max-height: 7.6em; overflow: hidden; mask-image: linear-gradient(to bottom, black 20%, transparent 96%); }
+.cipher button { min-height: 44px; }
+.cipher[data-open=false] button { font-size: clamp(20px, 1.9vw, 30px); font-weight: 550; letter-spacing: -0.03em; color: var(--ink); }
+.cipher[data-open=false] button::after { content: ''; position: absolute; inset: 0; }
+.cipher[data-open=false]:hover .cipher-code { color: var(--ink); }
+.cipher[data-open=true] button { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.cipher[data-open=true] button:hover { color: var(--ink); }
+
 /* 접근성 및 키보드 포커스 */
 section[id] {
   scroll-margin-top: 0;

@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkBreaks from 'remark-breaks';
 import PhotoFold from '@/components/PhotoFold';
+import Cipher from '@/components/Cipher';
 import DetailVideo from '@/components/DetailVideo';
 import WorkImage, { imageAsset } from '@/components/WorkImage';
 import { workDetails } from '@/data/work-details';
@@ -55,6 +56,10 @@ export default async function ProjectDetail({ params }: Props) {
     const details = workDetails[id];
     const prev = works[index - 1];
     const next = works[index + 1];
+
+    // UBITJIJI처럼 노트에 긴 암호문이 있으면 따로 떼어 접어 둔다.
+    const cipher = project.description.match(/'[0-9a-f]{200,}'/)?.[0];
+    const note = cipher ? project.description.replace(cipher, '') : project.description;
 
     const facts = [
         ['매체', work.medium],
@@ -150,8 +155,9 @@ export default async function ProjectDetail({ params }: Props) {
                             ),
                         }}
                     >
-                        {project.description}
+                        {note}
                     </ReactMarkdown>
+                    {cipher && <Cipher text={cipher} />}
                 </div>
             </section>
 
