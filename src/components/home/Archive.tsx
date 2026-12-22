@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import ArchiveOrbit from './ArchiveOrbit';
@@ -10,11 +10,18 @@ import { ARCHIVE_TABS, THUMB_FOCUS, works } from '@/lib/works';
 
 const newestFirst = [...works].reverse();
 
+// 작업을 보고 돌아왔을 때 보던 자리를 그대로 연다. 새로고침하면 처음으로 돌아간다.
+const lastView = { spatial: true, tag: null as string | null, activeId: null as string | null };
+
 export default function Archive() {
-    const [spatial, setSpatial] = useState(true);
-    const [tag, setTag] = useState<string | null>(null);
-    const [activeId, setActiveId] = useState<string | null>(null);
+    const [spatial, setSpatial] = useState(lastView.spatial);
+    const [tag, setTag] = useState(lastView.tag);
+    const [activeId, setActiveId] = useState(lastView.activeId);
     const reduceMotion = Boolean(useReducedMotion());
+
+    useEffect(() => {
+        Object.assign(lastView, { spatial, tag, activeId });
+    }, [spatial, tag, activeId]);
 
     const listed = newestFirst.filter((w) => !tag || w.project.tags?.includes(tag));
     const previewWork = listed.find((w) => w.project.id === activeId) ?? listed[0];

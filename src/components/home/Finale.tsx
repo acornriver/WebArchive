@@ -18,7 +18,7 @@ export default function Finale() {
                     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
                     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
                 }}>
-                <Resonance phase={1} visible />
+                <Resonance phase={1} />
             </button>
             <footer>
                 <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>

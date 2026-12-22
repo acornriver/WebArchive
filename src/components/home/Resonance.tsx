@@ -12,6 +12,7 @@ const STEP = WIDTH / COUNT;
 const PAD_X = 20;
 const PAD_Y = 200;
 
+const PLUCK = 1500; // 눌러서 튕길 때의 속도
 const DT = 0.002; // 물리 계산 간격(초). 화면 주사율과 무관하다.
 const TENSION = 38000; // 떨림이 옆으로 번지는 빠르기
 const STIFFNESS = 210; // 제자리로 돌아오려는 힘
@@ -45,7 +46,7 @@ function drawWord(scale: number): HTMLCanvasElement {
 
 const plate = () => ({ u: new Float32Array(COUNT), v: new Float32Array(COUNT) });
 
-export default function Resonance({ phase, visible }: { phase: number; visible: boolean }) {
+export default function Resonance({ phase }: { phase: number }) {
     const ref = useRef<SVGSVGElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     // 작업을 넘겨도 떨림이 끊기지 않도록 effect 바깥에 둔다.
@@ -57,7 +58,7 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
         const brush = canvas?.getContext('2d');
         const stage = svg?.closest('section');
         const handle = svg?.closest('button');
-        if (!stage || !svg || !canvas || !brush || !handle || !visible) return;
+        if (!stage || !svg || !canvas || !brush || !handle) return;
         const { u, v } = (state.current ??= plate());
         let word: HTMLCanvasElement | null = null, scale = 1, alive = true;
         const lift = new Float32Array(COUNT + 1); // 조각 경계마다의 높이
@@ -198,8 +199,18 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
             grab = { id: event.pointerId, x: Math.max(0, Math.min(1, point.x / WIDTH)), startX: point.x, startY: point.y, pull: 0, touch };
             if (!touch) handle.setPointerCapture(event.pointerId);
         };
+        // 당기지 않고 누르기만 해도 그 자리를 튕긴다.
+        const pluck = (x: number) => {
+            for (let i = 0; i < COUNT; i++) {
+                const d = ((i + .5) / COUNT - x) / BEND;
+                v[i] -= PLUCK * Math.exp(-d * d / 2);
+            }
+            ringing = true;
+        };
+        const keyPress = (event: MouseEvent) => { if (event.detail === 0 && !reduce.matches) pluck(rest); };
         const letGo = (event: PointerEvent) => {
             if (grab?.id === event.pointerId) {
+                if (event.type === 'pointerup' && Math.abs(grab.pull) < 6) pluck(grab.x);
                 grab = null;
                 debt = 0;
             }
@@ -209,6 +220,7 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
         stage.addEventListener('pointermove', move);
         stage.addEventListener('pointerleave', leave);
         handle.addEventListener('pointerdown', press);
+        handle.addEventListener('click', keyPress);
         window.addEventListener('pointerup', letGo);
         window.addEventListener('pointercancel', letGo);
         return () => {
@@ -221,10 +233,11 @@ export default function Resonance({ phase, visible }: { phase: number; visible: 
             stage.removeEventListener('pointermove', move);
             stage.removeEventListener('pointerleave', leave);
             handle.removeEventListener('pointerdown', press);
+            handle.removeEventListener('click', keyPress);
             window.removeEventListener('pointerup', letGo);
             window.removeEventListener('pointercancel', letGo);
         };
-    }, [phase, visible]);
+    }, [phase]);
 
     return (
         <span className="resonance" aria-hidden="true">

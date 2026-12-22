@@ -333,6 +333,13 @@ button:disabled {
 .masthead a:hover, .screen-tools button:hover { text-decoration: underline; text-underline-offset: 5px; }
 .masthead.compact { position: relative; color: var(--ink); max-width: 1600px; margin: auto; padding: 14px 40px; border-bottom: 1px solid var(--rule); }
 .compact .signature { font-size: 24px; letter-spacing: -0.035em; }
+/* 내려가 있다가 위로 올리면 나타나는 메뉴 */
+.masthead.returning {
+  position: fixed; inset: 0 0 auto; z-index: 50; max-width: none; margin: 0; padding: 4px var(--edge); color: var(--ink); background: var(--ground);
+  border-bottom: 1px solid var(--rule); transform: translateY(-101%); visibility: hidden; transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), visibility 260ms;
+}
+.masthead.returning[data-shown=true] { transform: none; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .masthead.returning { transition: none; } }
 .projection { position: relative; isolation: isolate; height: 100svh; min-height: 580px; background: var(--stage); color: white; }
 .screen { position: absolute; inset: 0; touch-action: pan-y; }
 .screen::before {
@@ -344,7 +351,7 @@ button:disabled {
   top: 44%; left: var(--edge); transform: translateY(-50%);
   display: block; aspect-ratio: 1200 / 340; max-height: 43%; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y;
 }
-.resonance { position: relative; width: 100%; height: 100%; display: block; transition: opacity .35s, transform .55s cubic-bezier(.2,.7,.2,1); }
+.resonance { position: relative; width: 100%; height: 100%; display: block; }
 .resonance svg { width: 100%; height: 100%; display: block; overflow: visible; fill: #f6f6ef; font-family: 'Pretendard Variable', Arial, sans-serif; }
 .resonance canvas { position: absolute; max-width: none; pointer-events: none; }
 .screen-link { position: absolute; z-index: 3; left: var(--edge); bottom: 36px; max-width: 50%; }
@@ -391,11 +398,7 @@ button:disabled {
 }
 
 .letter-switch:active { cursor: grabbing; }
-.letter-switch[aria-pressed=false] { cursor: pointer; }
-.letter-switch[aria-pressed=false] .resonance { opacity: 0; transform: scaleY(.015); }
-.letter-switch > span:not(.resonance) { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font-size: 19px; font-weight: 600; letter-spacing: -.035em; }
 @media (max-width: 800px) {
-  .letter-switch > span:not(.resonance) { left: 0; font-size: 16px; }
   .screen .video-cover { transform: translate(-50%, -50%) scale(1.15); }
 }
 
@@ -467,6 +470,7 @@ button:disabled {
 .photo-viewer footer { justify-content: center; gap: 22px; }
 .photo-viewer :focus-visible { outline-color: white; outline-offset: -2px; }
 body:has(.photo-viewer[open]) { overflow: hidden; }
+html:has(.photo-viewer[open]) { overscroll-behavior: none; }
 
 /* 마지막 장면: 첫 화면의 이름으로 끝난다. */
 .finale { position: relative; overflow: hidden; border-top: 1px solid var(--rule); padding: clamp(56px, 9vw, 150px) var(--edge) 28px; }

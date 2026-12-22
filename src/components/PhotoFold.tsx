@@ -36,11 +36,28 @@ function rowLimit(row: Photo[]): number | undefined {
     return limits.length ? Math.round(Math.min(...limits)) : undefined;
 }
 
+// 사진과 버튼을 뺀 검은 여백인지. 사진은 칸 안에 맞춰지므로 실제로 그려진 크기로 따진다.
+function isBlank(target: HTMLElement, x: number, y: number): boolean {
+    if (target.closest('button')) return false;
+    if (!(target instanceof HTMLImageElement)) return true;
+    const box = target.getBoundingClientRect();
+    const scale = Math.min(box.width / target.naturalWidth, box.height / target.naturalHeight);
+    return Math.abs(x - box.x - box.width / 2) > target.naturalWidth * scale / 2
+        || Math.abs(y - box.y - box.height / 2) > target.naturalHeight * scale / 2;
+}
+
 export default function PhotoFold({ images, title }: { images: string[]; title: string }) {
     const [active, setActive] = useState(0);
     const dialog = useRef<HTMLDialogElement>(null);
-    const touch = useRef<number | null>(null);
+    const touch = useRef<{ x: number; y: number } | null>(null);
+    const sheet = useRef<HTMLDivElement>(null);
     const step = (delta: number) => setActive(i => (i + delta + images.length) % images.length);
+    // 아래로 끄는 만큼 사진이 따라 내려온다.
+    const pull = (y: number) => {
+        if (!sheet.current) return;
+        sheet.current.style.transition = y ? 'none' : 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)';
+        sheet.current.style.transform = y ? `translateY(${y}px)` : '';
+    };
     const label = (i: number) => `${title} 기록 사진 ${i + 1}`;
 
     return (
@@ -69,15 +86,32 @@ export default function PhotoFold({ images, title }: { images: string[]; title: 
                         step(event.key === 'ArrowLeft' ? -1 : 1);
                     }
                 }}
-                onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }}
-                onTouchStart={event => { touch.current = event.touches.length === 1 ? event.touches[0].clientX : null; }}
+                onClick={event => { if (isBlank(event.target as HTMLElement, event.clientX, event.clientY)) dialog.current?.close(); }}
+                onClose={() => pull(0)}
+                onTouchStart={event => { 
+                    // 두 손가락으로 확대해서 보는 동안에는 넘기거나 닫지 않는다.
+                    const zoomed = (window.visualViewport?.scale ?? 1) > 1.05;
+                    const finger = event.touches[0];
+                    touch.current = event.touches.length === 1 && !zoomed ? { x: finger.clientX, y: finger.clientY } : null;
+                    if (!touch.current) pull(0);
+                }}
+                onTouchMove={event => {
+                    if (!touch.current) return;
+                    const dx = event.touches[0].clientX - touch.current.x;
+                    const dy = event.touches[0].clientY - touch.current.y;
+                    pull(dy > 10 && dy > Math.abs(dx) ? dy : 0);
+                }}
+                onTouchCancel={() => { touch.current = null; pull(0); }}
                 onTouchEnd={event => {
                     if (touch.current === null) return;
-                    const dx = touch.current - event.changedTouches[0].clientX;
-                    if (Math.abs(dx) > 45) step(Math.sign(dx));
+                    const dx = touch.current.x - event.changedTouches[0].clientX;
+                    const dy = event.changedTouches[0].clientY - touch.current.y;
                     touch.current = null;
+                    if (dy > 90 && dy > Math.abs(dx) * 1.2) dialog.current?.close();
+                    else if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) step(Math.sign(dx));
+                    pull(0);
                 }}>
-                <div>
+                <div ref={sheet}>
                     <button type="button" onClick={() => dialog.current?.close()}>닫기</button>
                     <WorkImage source={images[active]} alt={label(active)} sizes="100vw" />
                     {images.length > 1 && <footer>

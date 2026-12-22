@@ -25,7 +25,6 @@ const REEL_ITEMS: ReelEntry[] = [
 export default function Hero() {
     const [activeIndex, setActiveIndex] = useState(0);
     const [soundOn, setSoundOn] = useState(false);
-    const [lettering, setLettering] = useState(true);
     const [paused, setPaused] = useState(false);
     const [retry, setRetry] = useState(0);
     const [status, setStatus] = useState<VideoStatus>('idle');
@@ -44,7 +43,7 @@ export default function Hero() {
         if (next !== 'playing') setSoundOn(false);
     }, []);
 
-    // 끌고 난 뒤의 클릭은 무시한다(이름 숨기기, 작업 열기가 눌리지 않게).
+    // 끌고 난 뒤의 클릭은 무시한다(작업 열기가 눌리지 않게).
     const press = useRef<{ x: number; y: number } | null>(null);
     const dragged = useRef(false);
 
@@ -104,12 +103,10 @@ export default function Hero() {
                     event.stopPropagation();
                 }}>
                 <WorkVideo key={work.project.id} videoId={work.videoId} start={work.start}
-                    poster={work.project.thumbnail} alt={work.title} priority active={!paused}
+                    poster={work.project.thumbnail} alt={work.title} priority active={!paused} revealDelay={2800}
                     soundOn={soundOn} retry={retry} onStatus={onStatus} />
-                <button type="button" className="letter-switch" aria-label="작가명 표시"
-                    aria-pressed={lettering} onClick={() => setLettering(value => !value)}>
-                    <Resonance phase={activeIndex} visible={lettering} />
-                    {!lettering && <span>acornriver</span>}
+                <button type="button" className="letter-switch" aria-label="acornriver 이름 튕기기">
+                    <Resonance phase={activeIndex} />
                 </button>
                 <Link href={href} className="screen-link">
                     <div key={work.project.id} className="screen-label screen-label-enter" aria-live="polite">
