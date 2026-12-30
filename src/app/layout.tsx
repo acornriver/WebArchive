@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import GlassBackdrop from "@/components/GlassBackdrop";
 import SiteHeader from "@/components/SiteHeader";
 import SmoothHashScroll from "@/components/SmoothHashScroll";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({
       </head>
       <body className={`${plexMono.variable} antialiased`}>
         <a href="#main-content" className="skip-link">본문으로 건너뛰기</a>
+        <GlassBackdrop />
         <SmoothHashScroll />
         <SiteHeader />
         {children}
