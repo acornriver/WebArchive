@@ -245,7 +245,8 @@ export default function Resonance({ phase }: { phase: number }) {
                 <text x="-6" y="262" fontSize="300" fontWeight="500" letterSpacing="-19"
                     textLength={WIDTH} lengthAdjust="spacingAndGlyphs">{WORD}</text>
             </svg>
-            <canvas ref={canvasRef} />
+            {/* 크기를 재기 전에는 자리를 차지하지 않게 0으로 둔다. */}
+            <canvas ref={canvasRef} width={0} height={0} />
         </span>
     );
 }

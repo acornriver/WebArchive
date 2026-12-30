@@ -16,10 +16,13 @@ const plexMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.acornriver.work"),
+  metadataBase: new URL("https://acornriver.work"),
   title: { default: "acornriver 강민혁", template: "%s · acornriver 강민혁" },
   description:
     "미디어 아티스트 acornriver(강민혁)의 작업. 사운드 퍼포먼스, 설치, 영상, 음악, 출판.",
+  // 대표 이미지는 app/opengraph-image.jpg
+  openGraph: { type: "website", siteName: "acornriver", locale: "ko_KR" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
