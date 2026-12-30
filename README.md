@@ -1,72 +1,103 @@
-# Acornriver.work (Web Archive)
+<a href="https://acornriver.work"><img src="src/app/opengraph-image.jpg" alt="acornriver, 강민혁의 이름과 철의 언어v2 공연 장면" width="100%"></a>
 
-> **"Media Artist who writes."**  
-> 미디어 아티스트 강민혁(acornriver)의 작업 아카이브 및 포트폴리오 웹사이트입니다.
+# acornriver 강민혁
 
-🔗 **Live Website:** [https://www.acornriver.work](https://www.acornriver.work)
+미디어 아티스트 강민혁(acornriver)의 작업 아카이브입니다.<br>
+사운드 퍼포먼스, 설치, 영상, 음악, 출판을 2021년부터 모아두었습니다.
 
----
+**[acornriver.work](https://acornriver.work)** · [Instagram](https://instagram.com/acornriver_) · [YouTube](https://youtube.com/@acornriver) · [Blog](https://www.acornriver.net) · [minhyuk@acornriver.work](mailto:minhyuk@acornriver.work)
 
-## 🧑‍🎨 About Acornriver
+## 작업
 
-사운드 퍼포먼스, 인터랙티브 설치, 영상, 음악, 출판 등 다양한 매체를 통해 개인의 내면이 기술과 공간을 만나 공명하는 순간을 기록합니다.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://acornriver.work/project/p17/"><img src="public/media/2a54547f890d9a6f-640.webp" alt="철의 언어v2" width="100%"></a><br>
+      <a href="https://acornriver.work/project/p17/"><b>철의 언어v2</b></a><br>
+      <sub>사운드 퍼포먼스 · 2026</sub><br><br>
+      철판에서 난 소리를 다시 철판에 틀었다.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://acornriver.work/project/p16/"><img src="public/media/feacf1be11687af4-640.webp" alt="감열 - 소각" width="100%"></a><br>
+      <a href="https://acornriver.work/project/p16/"><b>감열 - 소각</b></a><br>
+      <sub>인터랙티브 설치 · 2025</sub><br><br>
+      이곳은 당신의 디지털 언어가 잠시 머물다 영원히 사라지는 정거장입니다.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://acornriver.work/project/p11/"><img src="public/media/237cccec8e518dc9-640.webp" alt="오브메모리오브" width="100%"></a><br>
+      <a href="https://acornriver.work/project/p11/"><b>오브메모리오브</b></a><br>
+      <sub>인터랙티브 사운드 퍼포먼스 · 2025</sub><br><br>
+      손이 떠난 자리, 텅 빈 공간에 그림자와 소리만이 공명할 때
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://acornriver.work/project/p8/"><img src="public/media/8cfa5e7bd6e477ce-640.webp" alt="철의 언어" width="100%"></a><br>
+      <a href="https://acornriver.work/project/p8/"><b>철의 언어</b></a><br>
+      <sub>설치 · 사운드 퍼포먼스 · 2024</sub><br><br>
+      스피커 안에는 울림판이 있었다.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://acornriver.work/project/p18/"><img src="public/media/e74254aa0299311d-640.webp" alt="UBITJIJI - 우빛지지" width="100%"></a><br>
+      <a href="https://acornriver.work/project/p18/"><b>UBITJIJI - 우빛지지</b></a><br>
+      <sub>음악 · 영상 · 2026</sub><br><br>
+      utf8 - hexadecimal - decode - french
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://acornriver.work/project/p0/"><img src="public/media/871023bbb701f197-640.webp" alt="파인딩 마이 패스" width="100%"></a><br>
+      <a href="https://acornriver.work/project/p0/"><b>파인딩 마이 패스</b></a><br>
+      <sub>다큐멘터리 · 2021</sub><br><br>
+      고3이 된 민혁은 카메라를 들고 자신의 길을 찾는 영상을 찍기 시작한다.
+    </td>
+  </tr>
+</table>
 
-- **Name:** 강민혁 (acornriver)
-- **Focus:** Sound Performance, Interactive Installation, Film/Video, Music, Writing
-- **Archive Period:** 2021 – 2026 (총 19점)
+[전체 작업 보기](https://acornriver.work/#works)
 
----
+## 사이트에서 해볼 수 있는 것
 
-## 📂 Selected Works
+- **이름 튕기기** 첫 화면의 이름을 누르거나 당기면 현처럼 울립니다.
+- **암호문 풀기** [UBITJIJI](https://acornriver.work/project/p18/)의 16진수를 누르면 프랑스어 시가 나옵니다.
+- **아카이브 돌리기** 작업 사진을 입체로 돌려보거나 목록으로 볼 수 있습니다.
 
-- **철의 언어v2 (2026):** 마이크로 수음된 철판의 공명 주파수를 실시간 분석·증폭해 트랜스듀서로 다시 울리는 사운드 퍼포먼스
-- **감열 - 소각 (2025):** 키보드 입력과 숨결, 감열 프린터, 적외선 램프를 결합한 인터랙티브 설치
-- **오브메모리오브 (2025):** 무용수의 손 그림자를 Python·OSC·MaxMSP로 전송해 스테레오 노이즈 잔향으로 변환하는 사운드 퍼포먼스
-- **파인딩 마이 패스 (2021):** 제16회 부산국제어린이청소년영화제(BIKY) 리본 더 비키 부문 수상 다큐멘터리
-- **봄에 피는 초록이라는 언어 (2025):** 계절과 감정을 담은 에세이집 출판
+## 만든 방법
 
----
+- **화면** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion
+- **움직임** Canvas 2D(이름의 파동), WebGL(유리 뒤의 조명)
+- **이미지** sharp로 화면 크기별 WebP 생성
+- **배포** `main`에 푸시하면 GitHub Actions가 GitHub Pages에 올림
 
-## ✨ Key Interactions
+<details>
+<summary><b>로컬에서 실행하기</b></summary>
 
-- **Video-First & Scroll Parallax:** 유튜브 프리뷰가 재생 확인 후 자연스럽게 페이드인되며, 가장자리 소프트 블러(`.depth-frame`)와 1:1 스크롤 수직 시차로 영상과 자막의 깊이감을 분리합니다.
-- **Resonance Moiré:** 커서에 반응해 두 개의 동심원 파동이 어긋나며 간섭 무늬를 만드는 경계 없는 Canvas 광학 모아레 조형.
-- **Physics Playground:** `matter-js` 기반 물리 엔진 위에서 작업 제목을 잡고 들어 올리면 찝은 지점을 축으로 중력에 의해 축 처지며, 부딪힐 때 Web Audio API 노이즈 사운드가 발생합니다.
-
----
-
-## 🛠 Tech Stack
-
-- **Framework:** Next.js 16 (App Router, Static Export) · React 19 · TypeScript
-- **Styling & Motion:** Tailwind CSS v4 · Framer Motion
-- **Interactive & Graphics:** Matter.js · Web Audio API · HTML5 Canvas
-- **Content & Assets:** Markdown (`react-markdown`) · Sharp (Responsive WebP Pipeline)
-- **Deployment:** GitHub Actions → GitHub Pages (`acornriver.work`)
-
----
-
-## 💻 Local Development
+<br>
 
 ```bash
-# 개발 서버 실행 (이미지 에셋 준비 포함)
-npm run dev
-
-# 린트 및 정적 사이트 빌드 검증
-npm run lint
-npm run build
-npm run start
+npm install
+npm run dev      # http://localhost:3000
 ```
 
+올리기 전에 확인할 때:
+
+```bash
+npm run lint
+npm run build    # out/ 폴더에 정적 사이트 생성
+npm run start    # 만들어진 사이트 열기
+```
+
+| 바꿀 것 | 파일 |
+|---|---|
+| 작업 제목, 연도, 노트 | `src/data/projects.json` |
+| 매체, 역할, 장소, 한 줄 소개 | `src/data/work-details.ts` |
+| 첫 화면과 주요 작업, 숨길 작업 | `src/lib/works.ts` |
+| 이력 | `src/data/cv.json` |
+| 원본 이미지 | `public/asset/` (`npm run images`로 변환) |
+
+</details>
+
 ---
 
-## 📮 Contact & Networks
-
-- **Email:** [minhyuk@acornriver.work](mailto:minhyuk@acornriver.work)
-- **Instagram:** [@acornriver_](https://instagram.com/acornriver_)
-- **YouTube:** [@acornriver](https://youtube.com/@acornriver)
-- **Blog:** [www.acornriver.net](https://www.acornriver.net)
-
----
-
-### © 2026 Acornriver. All Rights Reserved.
-이 저장소에 포함된 모든 코드, 이미지, 텍스트, 그리고 작품에 대한 저작권은 **Acornriver(강민혁)**에게 있습니다.
+© 2021–2026 강민혁(acornriver). All rights reserved.<br>
+이 저장소의 코드, 이미지, 글, 작품은 허락 없이 사용할 수 없습니다. 공동 작업의 권리는 각 참여 작가에게 있고, 글꼴과 라이브러리는 각자의 라이선스를 따릅니다. 자세한 내용은 [LICENSE](LICENSE)에 있습니다.
