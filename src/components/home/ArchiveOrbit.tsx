@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { THUMB_FOCUS, type Work } from '@/lib/works';
 import WorkImage from '@/components/WorkImage';
 
@@ -19,21 +19,66 @@ type Drag = {
 const wrap = (n: number, length: number) => ((n % length) + length) % length;
 const clamp = (n: number, limit: number) => Math.min(limit, Math.max(-limit, n));
 
+// 가운데에서 distance만큼 떨어진 사진의 자리. edge는 사진이 사라지는 거리다.
+function pose(distance: number, edge: number) {
+    const d = Math.abs(distance);
+    const side = Math.sign(distance);
+    const x = side * (Math.min(1, d) * 96 + Math.max(0, d - 1) * 61);
+    const z = -Math.min(d, 1) * 29 - Math.max(0, d - 1) * 18;
+    const angle = side * (Math.min(1, d) * 48 - Math.max(0, d - 1) * 3);
+    return {
+        transform: `translate(-50%, -50%) translate3d(${x.toFixed(3)}%,0,${z.toFixed(3)}cqw) rotateY(${angle.toFixed(3)}deg)`,
+        zIndex: String(Math.round(100 - d * 10)),
+        opacity: String(Math.max(0, Math.min(1, (edge - d) * 2))),
+        pointerEvents: d >= edge ? 'none' : 'auto',
+        '--drift': Math.min(1, d).toFixed(3), // 가운데로 올수록 둥실거림이 잦아든다
+    };
+}
+
 export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
     const total = items.length;
-    const [position, setPosition] = useState(() => items.indexOf(selected));
-    const motion = useRef({ x: position, goal: position, speed: 0, frame: 0 });
+    const edge = Math.min(3.55, total / 2);
+    // 움직이는 동안에는 사진의 자리만 직접 바꾸고, 가운데 사진이 바뀔 때만 다시 그린다.
+    const [center, setCenter] = useState(() => items.indexOf(selected));
+    const [near, setNear] = useState(false);
+    const motion = useRef({ x: center, goal: center, speed: 0, frame: 0 });
     const drag = useRef<Drag | null>(null);
     const preventClick = useRef(false);
     const [dragging, setDragging] = useState(false);
     const stage = useRef<HTMLDivElement>(null);
-    const center = Math.round(position);
     const index = wrap(center, total);
     const current = items[index];
 
     useEffect(() => {
         const m = motion.current;
         return () => cancelAnimationFrame(m.frame);
+    }, []);
+
+    const place = () => {
+        const { x } = motion.current;
+        for (const frame of stage.current?.querySelectorAll<HTMLElement>('.orbit-frame') ?? []) {
+            for (const [name, value] of Object.entries(pose(Number(frame.dataset.n) - x, edge))) {
+                if (name.startsWith('--')) frame.style.setProperty(name, value);
+                else (frame.style as unknown as Record<string, string>)[name] = value;
+            }
+        }
+    };
+    const move = (x: number) => {
+        motion.current.x = x;
+        place();
+        setCenter(Math.round(x));
+    };
+    useLayoutEffect(place);
+
+    // 넘기는 도중에 빈 사진이 보이지 않게, 가까이 오면 옆의 사진까지 미리 받는다.
+    useEffect(() => {
+        const seen = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            setNear(true);
+            seen.disconnect();
+        }, { rootMargin: '800px' });
+        if (stage.current) seen.observe(stage.current);
+        return () => seen.disconnect();
     }, []);
 
     // Keep position continuous across the end of the archive. Units are slides and seconds.
@@ -52,16 +97,15 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
             const k = 12;
             const decay = Math.exp(-k * dt);
             const impulse = m.speed + k * offset;
-            m.x = m.goal + (offset + impulse * dt) * decay;
+            const x = m.goal + (offset + impulse * dt) * decay;
             m.speed = (m.speed - k * impulse * dt) * decay;
-            if (reduced || (Math.abs(m.x - m.goal) < .0008 && Math.abs(m.speed) < .01)) {
-                m.x = m.goal;
+            if (reduced || (Math.abs(x - m.goal) < .0008 && Math.abs(m.speed) < .01)) {
                 m.speed = m.frame = 0;
-                setPosition(m.x);
+                move(m.goal);
                 onSelect(items[wrap(m.goal, total)].project.id);
                 return;
             }
-            setPosition(m.x);
+            move(x);
             m.frame = requestAnimationFrame(tick);
         };
         m.frame = requestAnimationFrame(tick);
@@ -71,6 +115,7 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
         glide(m.goal + delta, m.speed);
     };
     const snapWheel = useEffectEvent(() => glide(motion.current.x));
+    const moveWheel = useEffectEvent((x: number) => move(x));
     useEffect(() => {
         const element = stage.current;
         if (!element || total < 2) return;
@@ -84,10 +129,9 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
             cancelAnimationFrame(m.frame);
             m.frame = 0;
             const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1;
-            m.x += dx * unit / Math.min(340, element.clientWidth * .5);
+            moveWheel(m.x + dx * unit / Math.min(340, element.clientWidth * .5));
             m.goal = Math.round(m.x);
             m.speed = 0;
-            setPosition(m.x);
             clearTimeout(timer);
             timer = setTimeout(() => { if (!drag.current && !m.frame) snapWheel(); }, 90);
         };
@@ -108,7 +152,7 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
         const coast = clamp(speed * .24, Math.min(6, total - 1));
         let end = Math.round(m.x + coast);
         const travel = m.x - gesture.origin;
-        if (commit && end === Math.round(gesture.origin) && Math.abs(travel) > .22 && travel * speed >= 0) {
+        if (commit && end === Math.round(gesture.origin) && Math.abs(travel) > .18 && travel * speed >= 0) {
             end += Math.sign(travel);
         }
         glide(end, clamp(speed, Math.abs(end - m.x) * 10));
@@ -132,25 +176,27 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
                     m.frame = 0;
                     drag.current = { id: event.pointerId, x: event.clientX, lastX: event.clientX,
                         y: event.clientY, time: event.timeStamp, origin: m.x, speed: 0, captured: false,
-                        step: Math.min(320, event.currentTarget.clientWidth * .44) };
+                        // 손가락으로는 사진이 손끝에 붙어 다니게, 마우스로는 조금 더 멀리 넘어가게
+                        step: event.pointerType === 'mouse' ? Math.min(320, event.currentTarget.clientWidth * .44)
+                            : Math.min(480, event.currentTarget.clientWidth * .57) };
                 }}
                 onPointerMove={event => {
                     const g = drag.current;
                     if (!g || event.pointerId !== g.id) return;
-                    const dx = g.x - event.clientX;
                     if (!g.captured) {
+                        const dx = g.x - event.clientX;
                         if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(g.y - event.clientY)) return;
                         event.currentTarget.setPointerCapture(event.pointerId);
                         preventClick.current = g.captured = true;
                         setDragging(true);
+                        g.x = event.clientX; // 알아채기까지 움직인 만큼 튀지 않게 여기서부터 센다
                     }
                     const dt = Math.max(1, event.timeStamp - g.time);
                     const velocity = (g.lastX - event.clientX) * 1000 / (g.step * dt);
                     g.speed += (clamp(velocity, 25) - g.speed) * (1 - Math.exp(-dt / 42));
                     g.lastX = event.clientX;
                     g.time = event.timeStamp;
-                    motion.current.x = g.origin + dx / g.step;
-                    setPosition(motion.current.x);
+                    move(g.origin + (g.x - event.clientX) / g.step);
                 }}
                 onPointerUp={event => { if (event.pointerId === drag.current?.id) release(true, event.timeStamp); }}
                 onPointerCancel={event => { if (event.pointerId === drag.current?.id) release(false, event.timeStamp); }}
@@ -170,28 +216,15 @@ export default function ArchiveOrbit({ items, selected, onSelect }: Props) {
                     const n = center + slot - 4;
                     const i = wrap(n, total);
                     const work = items[i];
-                    const distance = n - position;
-                    const d = Math.abs(distance);
-                    const edge = Math.min(3.55, total / 2);
-                    if (d > edge + .5) return null;
-                    const side = Math.sign(distance);
-                    const x = side * (Math.min(1, d) * 96 + Math.max(0, d - 1) * 61);
-                    const z = -Math.min(d, 1) * 29 - Math.max(0, d - 1) * 18;
-                    const angle = side * (Math.min(1, d) * 48 - Math.max(0, d - 1) * 3);
+                    const d = Math.abs(n - center);
+                    if (d > edge + 1) return null;
                     const front = n === center;
                     return (
-                        <button key={n} type="button" className="orbit-frame"
+                        <button key={n} data-n={n} type="button" className="orbit-frame"
                             tabIndex={-1} aria-hidden={front || d >= edge} aria-label={work.title}
                             onClick={() => glide(n)}
-                            style={{
-                                animationDelay: `-${i * 1.73}s`,
-                                animationName: front ? 'none' : undefined,
-                                transform: `translate(-50%, -50%) translate3d(${x}%,0,${z}cqw) rotateY(${angle}deg)`,
-                                zIndex: Math.round(100 - d * 10),
-                                opacity: Math.max(0, Math.min(1, (edge - d) * 2)),
-                                pointerEvents: d >= edge ? 'none' : 'auto',
-                            }}>
-                            <WorkImage source={work.project.thumbnail} alt="" style={THUMB_FOCUS[work.project.id]}
+                            style={{ animationDelay: `-${i * 1.73}s`, ...pose(n - center, edge) } as CSSProperties}>
+                            <WorkImage source={work.project.thumbnail} alt="" eager={near} style={THUMB_FOCUS[work.project.id]}
                                 sizes={THUMB_FOCUS[work.project.id] ? '100vw' : '(max-width: 767px) 66vw, 38vw'}
                                 className="h-full w-full object-cover" />
                         </button>

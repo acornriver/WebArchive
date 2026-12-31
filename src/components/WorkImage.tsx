@@ -8,8 +8,8 @@ export function imageAsset(source: string): Asset {
     return asset;
 }
 
-export default function WorkImage({ source, alt, sizes = '100vw', priority = false, className = '', style }: {
-    source: string; alt: string; sizes?: string; priority?: boolean; className?: string; style?: CSSProperties;
+export default function WorkImage({ source, alt, sizes = '100vw', priority = false, eager = priority, className = '', style }: {
+    source: string; alt: string; sizes?: string; priority?: boolean; eager?: boolean; className?: string; style?: CSSProperties;
 }) {
     const asset = imageAsset(source);
     return (
@@ -17,7 +17,7 @@ export default function WorkImage({ source, alt, sizes = '100vw', priority = fal
         // eslint-disable-next-line @next/next/no-img-element
         <img src={asset.src} srcSet={asset.variants.map(v => `${v.src} ${v.width}w`).join(', ')}
             sizes={sizes} width={asset.width} height={asset.height} alt={alt}
-            loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}
+            loading={eager ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}
             decoding="async" className={className} style={style} />
     );
 }
