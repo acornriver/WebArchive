@@ -4,10 +4,10 @@ export const VERTEX = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 
 export const FRAGMENT = `precision highp float;
 #define POWER .19         // 빛의 세기
 #define ROW 1.1           // 조명 줄 사이의 간격(화면 높이 단위)
-uniform vec2 R;      // 캔버스 크기(px)
+uniform vec2 R;      // 화면 크기(px)
 uniform float T;     // 초
-uniform float S;     // 스크롤(화면 높이 단위)
-uniform vec3 M;      // 포인터 위치와 세기
+uniform float S;     // 판이 놓인 자리(화면 높이 단위)
+uniform vec3 M;      // 포인터의 페이지 위 자리와 세기
 
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
@@ -34,7 +34,7 @@ vec3 lights(vec2 p){
   for (int i = -1; i <= 1; i++){
     c += lamp(p, row + float(i), 0.) + lamp(p, row + float(i), 1.);
   }
-  vec2 m = (p - M.xy + vec2(0., S)) / .2;
+  vec2 m = (p - M.xy) / .2;
   return c + vec3(.36, .72, .74) * .3 * M.z * exp(-dot(m, m));
 }
 vec3 finish(vec3 c){

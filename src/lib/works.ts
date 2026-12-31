@@ -70,30 +70,11 @@ export const getWork = (id: string) => works.find((w) => w.project.id === id);
 export const HERO_ID = 'p17';
 export const HERO_LINE = '철판에서 난 소리를 다시 철판에 틀었다.';
 
-// 첫 화면에서 대표 작업 다음으로 넘겨보는 작업. where: 어디서 무엇으로, line: 작업 노트에서 가져온 한 문장.
-export const FEATURED: { id: string; where: string; line: string }[] = [
-    {
-        id: 'p16',
-        where: '설치 · 감열 프린터, 마이크, 적외선 램프',
-        line: '이곳은 당신의 디지털 언어가 잠시 머물다 영원히 사라지는 정거장입니다.',
-    },
-    {
-        id: 'p11',
-        where: '인터랙티브 사운드 퍼포먼스 · acornriver, 김승민, 우성현',
-        line: '손이 떠난 자리, 텅 빈 공간에 그림자와 소리만이 공명할 때',
-    },
-    {
-        id: 'p0',
-        where: '기획·연출·촬영·편집 · 제16회 BIKY 리본 더 비키 부문 수상',
-        line: '고3이 된 민혁은 카메라를 들고 자신의 길을 찾는 영상을 찍기 시작한다.',
-    },
-];
-
-// 첫 화면 아래에서 화면 가득 이어 트는 주요 작업. 첫 화면과 겹치지 않게 고른다.
-export const SCENES: { id: string; line: string }[] = [
-    { id: 'p8', line: '스피커 안에는 울림판이 있었다.' },
+// 첫 화면 아래의 주요 작업. 첫 화면과 겹치지 않게 고른다. line: 작업 노트에서 가져온 한 문장.
+export const FEATURED: { id: string; line: string }[] = [
+    { id: 'p16', line: '이곳은 당신의 디지털 언어가 잠시 머물다 영원히 사라지는 정거장입니다.' },
+    { id: 'p11', line: '손이 떠난 자리, 텅 빈 공간에 그림자와 소리만이 공명할 때' },
     { id: 'p18', line: 'utf8 - hexadecimal - decode - french' },
-    { id: 'p20', line: '노코시타쿠 나이데스네' },
 ];
 
 export const ARCHIVE_TABS: { tag: string | null; label: string }[] = [

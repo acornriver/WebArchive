@@ -49,7 +49,6 @@ const plate = () => ({ u: new Float32Array(COUNT), v: new Float32Array(COUNT) })
 export default function Resonance({ phase }: { phase: number }) {
     const ref = useRef<SVGSVGElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    // 작업을 넘겨도 떨림이 끊기지 않도록 effect 바깥에 둔다.
     const state = useRef<ReturnType<typeof plate> | null>(null);
 
     useEffect(() => {
@@ -186,7 +185,7 @@ export default function Resonance({ phase }: { phase: number }) {
             target = Math.max(0, Math.min(1, point.x / WIDTH));
             lastInput = performance.now();
             if (!grab || event.pointerId !== grab.id) return;
-            // 손가락은 옆으로 밀어 작업을 넘기므로, 민 만큼 판이 따라 휜다.
+            // 손가락을 위아래로 밀면 페이지가 넘어가므로, 옆으로 민 만큼 판이 휜다.
             const distance = grab.touch ? -Math.abs(point.x - grab.startX) * .35 : point.y - grab.startY;
             if (grab.touch) grab.x = target;
             grab.pull = MAX_PULL * Math.tanh(distance / MAX_PULL);

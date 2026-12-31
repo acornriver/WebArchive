@@ -4,12 +4,15 @@ import { useEffect, useRef } from 'react';
 import { FRAGMENT, VERTEX } from './glass-shader';
 
 const FRAME = 1000 / 30; // 느린 빛이라 초당 30장이면 충분하다(ms)
-const MAX_SCALE = 1.25; // 고해상도 화면에서도 이보다 촘촘히 그리지 않는다
 const STILL = 14; // 동작 줄이기일 때 멈춰 둘 장면(초)
-const COVERS = '.projection, .scenes'; // 화면을 다 덮는 영상 구간. 이때는 그리지 않는다.
+const SPARE = 8; // 화면 밖의 판은 여덟 번에 한 번만 그린다
 
-function start(canvas: HTMLCanvasElement): (() => void) | undefined {
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+// 화면 높이만 한 판 세 장을 페이지에 이어 붙인다. 스크롤은 브라우저가 글과 함께 민다.
+// 보이는 판을 옮기면 빛이 튀므로, 화면을 벗어난 판만 다음 자리로 옮긴다.
+function start(host: HTMLDivElement): (() => void) | undefined {
+    const plates = Array.from(host.querySelectorAll('canvas'), canvas => ({ canvas, ink: canvas.getContext('2d'), slot: NaN }));
+    const lamp = document.createElement('canvas');
+    const gl = lamp.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
     if (!gl) return;
     const program = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
@@ -33,55 +36,77 @@ function start(canvas: HTMLCanvasElement): (() => void) | undefined {
 
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = { x: 0, y: 0, power: 0, toX: 0, toY: 0, to: 0 };
-    let drawnAt = -1; // 마지막으로 그린 스크롤 위치
+    let view = 1; // 판 한 장의 높이(css px). 주소창이 접혀도 바뀌지 않는 lvh 기준
+    let count = 0;
     let frame = 0;
     let last = 0;
 
+    // 주소창이 접히고 펴질 때마다 다시 만들면 깜빡이므로, 크기가 정말 바뀌었을 때만 만든다.
     const resize = () => {
-        const scale = Math.min(window.devicePixelRatio, MAX_SCALE);
-        canvas.width = Math.round(canvas.clientWidth * scale);
-        canvas.height = Math.round(canvas.clientHeight * scale);
-        gl.viewport(0, 0, canvas.width, canvas.height);
-        gl.uniform2f(uR, canvas.width, canvas.height);
+        const { clientWidth: width, clientHeight: height } = plates[0].canvas;
+        if (!width || !height || (lamp.width === width && lamp.height === height)) return false;
+        view = height;
+        for (const canvas of [lamp, ...plates.map(plate => plate.canvas)]) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+        gl.viewport(0, 0, width, height);
+        gl.uniform2f(uR, width, height);
+        return true;
     };
-    const covered = () => [...document.querySelectorAll(COVERS)].some(section => {
-        const box = section.getBoundingClientRect();
-        return box.top <= 0 && box.bottom >= window.innerHeight;
-    });
-    const draw = (seconds: number) => {
+    const draw = (seconds: number, all: boolean) => {
+        const scroll = window.scrollY / view; // 화면 높이 단위
+        const middle = Math.floor(scroll + 0.5);
         gl.uniform1f(uT, seconds);
-        drawnAt = window.scrollY;
-        gl.uniform1f(uS, drawnAt / canvas.clientHeight);
-        gl.uniform3f(uM, pointer.x, pointer.y, pointer.power);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.uniform3f(uM, pointer.x, pointer.y - scroll, pointer.power);
+        for (let slot = Math.max(0, middle - 1); slot <= middle + 1; slot++) {
+            const plate = plates[slot % plates.length];
+            const moved = plate.slot !== slot;
+            const visible = slot < scroll + 1 && slot + 1 > scroll;
+            if (!all && !moved && !visible) continue;
+            gl.uniform1f(uS, slot);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            plate.ink?.drawImage(lamp, 0, 0);
+            if (!moved) continue;
+            plate.slot = slot;
+            plate.canvas.style.transform = `translateY(${slot * view}px)`;
+        }
+    };
+    const strayed = () => {
+        const middle = Math.floor(window.scrollY / view + 0.5);
+        return plates[middle % plates.length].slot !== middle || plates[(middle + 1) % plates.length].slot !== middle + 1
+            || (middle > 0 && plates[(middle - 1) % plates.length].slot !== middle - 1);
     };
     const tick = (now: number) => {
         frame = requestAnimationFrame(tick);
-        // 스크롤할 때는 글과 어긋나지 않게 매번 그린다.
-        if (now - last < FRAME - 2 && window.scrollY === drawnAt) return;
+        if (now - last < FRAME - 2 && !strayed()) return;
         last = now;
-        if (covered()) return;
         pointer.x += (pointer.toX - pointer.x) * 0.08;
         pointer.y += (pointer.toY - pointer.y) * 0.08;
         pointer.power += (pointer.to - pointer.power) * 0.05;
-        draw(now / 1000 + STILL);
+        draw(now / 1000 + STILL, count++ % SPARE === 0);
     };
     const run = () => {
         cancelAnimationFrame(frame);
-        if (calm.matches) draw(STILL);
+        if (calm.matches) draw(STILL, true);
         else frame = requestAnimationFrame(tick);
     };
-    const onResize = () => { resize(); run(); };
+    const onResize = () => {
+        if (!resize()) return;
+        for (const plate of plates) plate.slot = NaN;
+        draw(calm.matches ? STILL : performance.now() / 1000 + STILL, true);
+    };
     const onMove = (event: PointerEvent) => {
         if (event.pointerType !== 'mouse') return;
-        pointer.toX = (event.clientX - window.innerWidth / 2) / canvas.clientHeight;
-        pointer.toY = 0.5 - event.clientY / canvas.clientHeight;
+        pointer.toX = (event.clientX - window.innerWidth / 2) / view;
+        pointer.toY = 0.5 - event.clientY / view;
         pointer.to = 1;
     };
-    const onScroll = () => { if (calm.matches) draw(STILL); };
+    const onScroll = () => { if (calm.matches && strayed()) draw(STILL, true); };
     const onLeave = () => { pointer.to = 0; };
 
     onResize();
+    run();
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -98,11 +123,15 @@ function start(canvas: HTMLCanvasElement): (() => void) | undefined {
 }
 
 export default function GlassBackdrop() {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const host = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        if (canvasRef.current) return start(canvasRef.current);
+        if (host.current) return start(host.current);
     }, []);
 
-    return <canvas ref={canvasRef} className="glass-backdrop" aria-hidden="true" />;
+    return (
+        <div ref={host} className="glass-backdrop" aria-hidden="true">
+            <canvas /><canvas /><canvas />
+        </div>
+    );
 }

@@ -16,8 +16,6 @@ interface Props {
     mono?: boolean;
     soundOn?: boolean;
     retry?: number;
-    // 화면에 보이는지를 부모가 직접 판단할 때(겹쳐 쌓인 장면)
-    controlled?: boolean;
     // 유튜브가 시작할 때 잠깐 띄우는 제목과 버튼이 사라진 뒤에 보여준다(ms)
     revealDelay?: number;
     onStatus?: (status: VideoStatus) => void;
@@ -26,7 +24,7 @@ interface Props {
 
 // The poster remains visible until playback is confirmed. Offscreen players are removed.
 export default function WorkVideo({ videoId, start = 0, poster, alt, active, priority, mono,
-    soundOn = false, retry = 0, controlled = false, revealDelay = 0, onStatus, sizes = '100vw' }: Props) {
+    soundOn = false, retry = 0, revealDelay = 0, onStatus, sizes = '100vw' }: Props) {
     const boxRef = useRef<HTMLDivElement>(null);
     const [inView, setInView] = useState(false);
     const [pageVisible, setPageVisible] = useState(true);
@@ -49,7 +47,7 @@ export default function WorkVideo({ videoId, start = 0, poster, alt, active, pri
         };
     }, []);
 
-    const playing = videoId && (controlled || inView) && pageVisible && active !== false && (!reduceMotion || retry > 0);
+    const playing = videoId && inView && pageVisible && active !== false && (!reduceMotion || retry > 0);
     return (
         <div ref={boxRef} className="video-box absolute inset-0 overflow-hidden bg-stage">
             <WorkImage source={poster} alt={alt} priority={priority} sizes={sizes}
